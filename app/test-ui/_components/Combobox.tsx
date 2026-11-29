@@ -1,5 +1,8 @@
 "use client";
 
+import { InputGroupAddon } from "@/components/ui/input-group";
+import { ReactNode } from "react";
+
 import {
   Combobox,
   ComboboxCollection,
@@ -13,12 +16,10 @@ import {
   ComboboxSeparator,
 } from "@/components/ui/combobox";
 
-import { ReactNode } from "react";
-
 const endpoints = [
   {
     value: "Floor 1",
-    items: ["Library", "CR-101", "CR-102", "CR-103", "CR-104"],
+    items: ["Library", "CR-101", "CR-102", "CR-103", "CR-104","CR-105"],
   },
   {
     value: "Floor 2",
@@ -26,22 +27,17 @@ const endpoints = [
   },
 ];
 
-export default function ComboBoxTest({
-  headerText,
-  icon,
-}: {
-  headerText?: string;
-  icon: ReactNode;
-}) {
+export default function ComboBox({ icon }: { icon: ReactNode }) {
   return (
-    <div className="flex flex-col gap-2 w-full">
-      {headerText && <p className="ml-1">{headerText}</p>}{" "}
+    <div className="flex flex-col gap-2 w-full items-center">
       <Combobox items={endpoints}>
         <ComboboxInput
-          placeholder="CR-201"
+          placeholder="Classroom  |  Office  |  Cabin"
           showClear={true}
-          className={"h-15 w-full"}
-        />
+          className={"h-15 w-full p-2 gap-2"}
+        >
+          <InputGroupAddon>{icon}</InputGroupAddon>
+        </ComboboxInput>
         <ComboboxContent className={"bg-secondary-foreground"}>
           <ComboboxEmpty>Endpoint not found.</ComboboxEmpty>
           <ComboboxList>

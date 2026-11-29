@@ -1,16 +1,33 @@
-import SliderTest from "./_components/slider_test";
-import AccordionTest from "./_components/accordion_test";
-import AlertTest from "./_components/alert_test";
-import ComboBoxTest from "./_components/combobox_test";
+import Alert from "./_components/TestAlert";
+import ComboBox from "./_components/Combobox";
+import SliderTest from "./_components/TestSlider";
+import SuggestionCard, { Suggestion } from "./_components/SuggestionCard";
+import TestAccordion from "./_components/TestAccordian";
+
 import { Card, CardContent } from "@/components/ui/card";
 
 export default function UITestPage() {
+  const testsuggestion: Suggestion = {
+    id: 0,
+    username: "Test User",
+    user_profile: "https://github.com/techibuzz.png",
+    description:
+      "Ravikumar's Cabin is in Mech Block 4th floor. Available from 10:00AM to 02:00PM.",
+    upvotes: 0,
+    downvotes: 2,
+    tags: ["Timing", "Faculty"],
+    created_at: new Date(),
+    status: "approved",
+  };
+
   return (
     <>
       <SliderTest />
-      <ComboBoxTest icon={undefined} />
-      <AlertTest />
-      <AccordionTest />
+      <ComboBox icon={undefined} />
+      <Alert />
+      <TestAccordion />
+
+      <SuggestionCard suggestion={testsuggestion} />
 
       <Card className="mb-10">
         <CardContent>

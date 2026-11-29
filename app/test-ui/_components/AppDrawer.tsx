@@ -1,8 +1,11 @@
-import ItemTile from "./item_tile";
-import ToggleTheme from "./toggle_theme";
+import ItemTile from "./ItemTile";
+import ToggleThemeButton from "./ToggleThemeButton";
 
-import { Separator } from "@/components/ui/separator";
+import { auth } from "@/auth";
+
 import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+
 import {
   Sheet,
   SheetContent,
@@ -10,6 +13,7 @@ import {
   SheetHeader,
   SheetTrigger,
 } from "@/components/ui/sheet";
+
 import {
   MenuIcon,
   CompassIcon,
@@ -17,24 +21,26 @@ import {
   ScrollIcon,
   UserRoundIcon,
 } from "lucide-react";
-
-import { auth } from "@/auth";
+import { redirect } from "next/dist/server/api-utils";
 
 const itemTiles = [
   {
     icon: <UserRoundIcon />,
     title: "Faculty",
     description: "Find cabin and other details",
+    redirectTo: "/"
   },
   {
     icon: <BuildingIcon />,
     title: "Offices",
     description: "Find offices and their timings",
+    redirectTo: "/"
   },
   {
     icon: <ScrollIcon />,
     title: "Suggestions",
     description: "Explore suggestions or submit your own",
+    redirectTo: "/suggestions"
   },
 ];
 
@@ -58,12 +64,12 @@ export default async function AppDrawer() {
 
         <div className="px-4 gap-2 flex flex-col">
           {itemTiles.map((item) => {
-            return <ItemTile key={item.title} item={item} redirectTo="/" />;
+            return <ItemTile key={item.title} item={item} redirectTo={item.redirectTo} />;
           })}
         </div>
 
         <SheetFooter>
-          <ToggleTheme />
+          <ToggleThemeButton />
         </SheetFooter>
       </SheetContent>
     </Sheet>

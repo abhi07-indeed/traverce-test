@@ -1,19 +1,21 @@
 "use client";
 
 import { useSession, signIn, signOut } from "next-auth/react";
+
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-
 import { LogInIcon } from "lucide-react";
+import { Spinner } from "@/components/ui/spinner";
+
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-export default function UserAvatar() {
+
+export default function UserIconButton() {
   const { data } = useSession();
   const profileImage = data?.user?.image;
 
@@ -28,7 +30,9 @@ export default function UserAvatar() {
           >
             <Avatar size="lg">
               <AvatarImage src={profileImage!}></AvatarImage>
-              <AvatarFallback>u</AvatarFallback>
+              <AvatarFallback>
+                <Spinner />
+              </AvatarFallback>
             </Avatar>
           </DropdownMenuTrigger>
           <DropdownMenuContent className={"bg-secondary-foreground"}>
