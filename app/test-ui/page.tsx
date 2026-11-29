@@ -5,6 +5,8 @@ import SuggestionCard, { Suggestion } from "./_components/SuggestionCard";
 import TestAccordion from "./_components/TestAccordian";
 
 import { Card, CardContent } from "@/components/ui/card";
+import NewSuggestionButton from "./_components/NewSuggestionButton";
+import { SessionProvider } from "next-auth/react";
 
 export default function UITestPage() {
   const testsuggestion: Suggestion = {
@@ -41,6 +43,10 @@ export default function UITestPage() {
           ></iframe>
         </CardContent>
       </Card>
+
+      <SessionProvider>
+        <NewSuggestionButton />
+      </SessionProvider>
     </>
   );
 }

@@ -21,7 +21,6 @@ import {
   ScrollIcon,
   UserRoundIcon,
 } from "lucide-react";
-import { redirect } from "next/dist/server/api-utils";
 
 const itemTiles = [
   {
