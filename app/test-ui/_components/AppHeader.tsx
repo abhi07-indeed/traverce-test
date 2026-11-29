@@ -4,10 +4,11 @@ import UserIconButton from "./UserIconButton";
 
 import { Label } from "@/components/ui/label";
 import { SessionProvider } from "next-auth/react";
+import { cn } from "cn";
 
-export default function AppHeader() {
+export default function AppHeader({ className } : React.ComponentProps<"div">) {
   return (
-    <div className="flex items-center justify-between pl-2 pr-2">
+    <div className={cn("flex items-center justify-between pl-2 pr-2", className)}>
       <div className="flex gap-2">
         <AppDrawer />
       </div>

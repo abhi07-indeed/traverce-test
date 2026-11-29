@@ -9,11 +9,8 @@ import { Card, CardContent } from "@/components/ui/card";
 export default function UITestPage() {
   const testsuggestion: Suggestion = {
     id: 0,
-    user: {
-      id: "random",
-      name: "Test User",
-      image: "https://github.com/techibuzz.png",
-    },
+    username: "Test User",
+    user_profile: "https://github.com/techibuzz.png",
     description:
       "Ravikumar's Cabin is in Mech Block 4th floor. Available from 10:00AM to 02:00PM.",
     upvotes: 0,

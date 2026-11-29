@@ -21,22 +21,26 @@ import {
   ScrollIcon,
   UserRoundIcon,
 } from "lucide-react";
+import { redirect } from "next/dist/server/api-utils";
 
 const itemTiles = [
   {
     icon: <UserRoundIcon />,
     title: "Faculty",
     description: "Find cabin and other details",
+    redirectTo: "/"
   },
   {
     icon: <BuildingIcon />,
     title: "Offices",
     description: "Find offices and their timings",
+    redirectTo: "/"
   },
   {
     icon: <ScrollIcon />,
     title: "Suggestions",
     description: "Explore suggestions or submit your own",
+    redirectTo: "/suggestions"
   },
 ];
 
@@ -60,7 +64,7 @@ export default async function AppDrawer() {
 
         <div className="px-4 gap-2 flex flex-col">
           {itemTiles.map((item) => {
-            return <ItemTile key={item.title} item={item} redirectTo="/" />;
+            return <ItemTile key={item.title} item={item} redirectTo={item.redirectTo} />;
           })}
         </div>
 

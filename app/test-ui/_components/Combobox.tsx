@@ -19,7 +19,7 @@ import {
 const endpoints = [
   {
     value: "Floor 1",
-    items: ["Library", "CR-101", "CR-102", "CR-103", "CR-104"],
+    items: ["Library", "CR-101", "CR-102", "CR-103", "CR-104","CR-105"],
   },
   {
     value: "Floor 2",

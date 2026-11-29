@@ -1,11 +1,9 @@
 import { ArrowBigDown, ArrowBigUp } from "lucide-react";
-import { Avatar, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
-
-import { User } from "next-auth";
 
 import {
   Item,
@@ -21,7 +19,8 @@ import {
 export type Suggestion = {
   id: number;
   created_at: Date;
-  user: User
+  username: string;
+  user_profile: string;
   description: string;
   upvotes: number;
   downvotes: number;
@@ -42,11 +41,12 @@ export default function SuggestionCard({
         <ItemHeader className="justify-start">
           <ItemMedia>
             <Avatar>
-              <AvatarImage src={suggestion.user.image!} />
+              <AvatarImage src={suggestion.user_profile} />
+              <AvatarFallback>U</AvatarFallback>
             </Avatar>
           </ItemMedia>
           <div className="justify-start">
-            <p className="font-bold">{suggestion.user.name!}</p>
+            <p className="font-bold">{suggestion.username}</p>
             <p className="font-light">{cleanDate}</p>
           </div>
         </ItemHeader>

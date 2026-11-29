@@ -19,6 +19,7 @@ export default function Home() {
         <Link href="/alt-ui">New UI Test</Link>
         <Link href="/test-auth">Auth Test</Link>
         <Link href="/test-ui">Testing Components</Link>
+        <Link href="/suggestions">Suggestions</Link>
       </div>
     </>
   );
