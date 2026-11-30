@@ -16,7 +16,7 @@ function submitSuggestion(data: Session) {
     status: "approved",
   };
 
-  createSuggestion(newSuggestion);
+  // createSuggestion(newSuggestion);
 }
 
 export default function AddSuggestionButton() {

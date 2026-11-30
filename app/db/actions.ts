@@ -11,20 +11,22 @@ export async function retrieveSuggestions() {
   return { data, error };
 }
 
-export async function createSuggestion(suggestion: any) {
-    console.log(suggestion);
-    const {data, error} = await supabase
-    .from("suggestions")
-    .insert({
-    //   user_id: suggestion.user.id,
-      username: suggestion.user.name,
-      user_profile: suggestion.user.image,
-      description: suggestion.description,
-      upvotes: suggestion.upvotes,
-      downvotes: suggestion.downvotes,
-      tags: suggestion.tags,
-      status: suggestion.status,
-    });
+export async function createSuggestion(formData: FormData) {
+  const description = formData.get('description')
+  console.log(description)
 
-    console.log(error);
+  const {data, error} = await supabase
+  .from("suggestions")
+  .insert({
+    username: "Test User",
+    user_profile: "https://github.com/techibuzz.png",
+    description: description,
+    upvotes: 0,
+    downvotes: 0,
+    tags: [],
+    status: "pending",
+  });
+
+  console.log(data);
+  console.log(error);
 }
