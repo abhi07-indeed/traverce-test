@@ -1,10 +1,9 @@
 import "@/app/globals.css";
 
-import AppHeader from "../test-ui/_components/AppHeader";
-
 import { Archivo_Black, Space_Grotesk } from "next/font/google";
 import type { Metadata } from "next";
 import { Separator } from "@/components/ui/separator";
+import AppHeader from "@/components/ui/custom/AppHeader";
 
 const archivoBlack = Archivo_Black({
   subsets: ["latin"],

@@ -1,5 +1,4 @@
-import AppHeader from "./_components/AppHeader";
-
+import AppHeader from "@/components/ui/custom/AppHeader";
 import { Separator } from "@/components/ui/separator";
 
 export default function UILayout({ children }: { children: React.ReactNode }) {

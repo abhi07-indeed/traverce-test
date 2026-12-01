@@ -1,25 +1,28 @@
-import AppHeader from "./test-ui/_components/AppHeader";
-import ComboBox from "./test-ui/_components/Combobox";
-import Link from "next/link";
+import Image from "next/image";
 
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
+
 import { LocateFixed } from "lucide-react";
+import ComboBox from "@/components/ui/custom/Combobox";
+import AppHeader from "@/components/ui/custom/AppHeader";
 
 export default function Home() {
   return (
     <>
-      <AppHeader />
-      <Separator className={"mt-4 mb-4"} />
+      <AppHeader className=""></AppHeader>
 
-      <div className="flex flex-col flex-1 gap-4 align-middle justify-center items-center p-4">
+      <div className="flex flex-col flex-1 gap-4 justify-center items-center">
+        <Image
+          src="/home_filler.png"
+          width={300}
+          height={300}
+          alt="map"
+        ></Image>
+        <p className="ml-1 text-4xl font-semibold text-center">
+          Where do you want to go?
+        </p>
         <ComboBox icon={<LocateFixed />} />
         <Button className={"w-full h-15"}>Go</Button>
-
-        <Link href="/alt-ui">New UI Test</Link>
-        <Link href="/test-auth">Auth Test</Link>
-        <Link href="/test-ui">Testing Components</Link>
-        <Link href="/suggestions">Suggestions</Link>
       </div>
     </>
   );

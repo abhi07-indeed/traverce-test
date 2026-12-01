@@ -1,32 +1,12 @@
-import ComboBox from "../test-ui/_components/Combobox";
+
 import Image from "next/image";
 
 import { Button } from "@/components/ui/button";
 
 import {
-  BuildingIcon,
   LocateFixed,
-  ScrollIcon,
-  UserRoundIcon,
 } from "lucide-react";
-
-const itemTiles = [
-  {
-    icon: <UserRoundIcon />,
-    title: "Faculty",
-    description: "Find cabin and other details",
-  },
-  {
-    icon: <BuildingIcon />,
-    title: "Offices",
-    description: "Find offices and their timings",
-  },
-  {
-    icon: <ScrollIcon />,
-    title: "Suggestions",
-    description: "Explore suggestions or submit your own",
-  },
-];
+import ComboBox from "@/components/ui/custom/Combobox";
 
 export default function Home() {
   return (

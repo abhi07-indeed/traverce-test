@@ -8,7 +8,7 @@ import { cn } from "cn";
 
 export default function AppHeader({ className } : React.ComponentProps<"div">) {
   return (
-    <div className={cn("flex items-center justify-between pl-2 pr-2", className)}>
+    <div className={cn("flex items-center justify-between", className)}>
       <div className="flex gap-2">
         <AppDrawer />
       </div>

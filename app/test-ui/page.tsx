@@ -1,11 +1,11 @@
-import Alert from "./_components/TestAlert";
-import ComboBox from "./_components/Combobox";
-import SliderTest from "./_components/TestSlider";
-import SuggestionCard, { Suggestion } from "./_components/SuggestionCard";
-import TestAccordion from "./_components/TestAccordian";
 
+import { Alert } from "@/components/ui/alert";
 import { Card, CardContent } from "@/components/ui/card";
-import NewSuggestionButton from "./_components/NewSuggestionButton";
+import ComboBox from "@/components/ui/custom/Combobox";
+import NewSuggestionButton from "@/components/ui/custom/NewSuggestionButton";
+import SuggestionCard, { Suggestion } from "@/components/ui/custom/SuggestionCard";
+import TestAccordion from "@/components/ui/custom/TestAccordian";
+import SliderTest from "@/components/ui/custom/TestSlider";
 import { SessionProvider } from "next-auth/react";
 
 export default function UITestPage() {
