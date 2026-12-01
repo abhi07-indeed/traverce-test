@@ -13,7 +13,7 @@ export default async function Suggestions() {
   }
 
   return (
-    <div className="flex flex-col gap-3 pl-2 pr-2">
+    <div className="flex flex-col gap-3">
       <SessionProvider>
         <NewSuggestionButton />
       </SessionProvider>

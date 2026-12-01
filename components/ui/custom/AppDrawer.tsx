@@ -1,8 +1,6 @@
 import ItemTile from "./ItemTile";
 import ToggleThemeButton from "./ToggleThemeButton";
 
-import { auth } from "@/auth";
-
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 
@@ -44,8 +42,6 @@ const itemTiles = [
 ];
 
 export default async function AppDrawer() {
-  const session = await auth();
-
   return (
     <Sheet>
       <SheetTrigger render={<Button size={"icon"} />}>

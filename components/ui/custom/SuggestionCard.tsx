@@ -13,6 +13,7 @@ import {
   ItemSeparator,
   ItemContent,
   ItemFooter,
+  ItemTitle,
 } from "@/components/ui/item";
 
 export type Suggestion = {
@@ -68,7 +69,7 @@ export default function SuggestionCard({
           </Button>
         </ItemActions>
 
-        <ItemSeparator />
+        <ItemSeparator className={"mb-0"} />
         <ItemFooter className="justify-start">
           {suggestion.tags.map((tag) => {
             return <Badge key={tag}> {tag} </Badge>;

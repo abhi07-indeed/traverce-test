@@ -4,48 +4,48 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
 import {
-  Drawer,
-  DrawerClose,
-  DrawerContent,
-  DrawerDescription,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerTitle,
-  DrawerTrigger,
-} from "@/components/ui/drawer";
+  Sheet,
+  SheetContent,
+  SheetFooter,
+  SheetHeader,
+  SheetTrigger,
+  SheetClose,
+  SheetTitle,
+  SheetDescription,
+} from "@/components/ui/sheet";
 
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { createSuggestion } from "@/app/db/actions";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 
 import React from "react";
+import { MenuIcon, CompassIcon, XIcon, PenIcon } from "lucide-react";
 
 export default function NewSuggestionButton() {
   const [open, setOpen] = React.useState(false);
 
   return (
-    <Drawer open={open} onOpenChange={setOpen}>
-      <DrawerTrigger asChild>
-        <Button>New Suggestion</Button>
-      </DrawerTrigger>
-      <DrawerContent className="bg-amber-50 dark:bg-[#121d21]">
-        <DrawerHeader className="text-left">
-          <DrawerTitle>Create a Suggestion</DrawerTitle>
-          <DrawerDescription>
+    <Sheet>
+      <SheetTrigger render={<Button />}>New Suggestion</SheetTrigger>
+      <SheetContent
+        showCloseButton
+        side="bottom"
+        className="bg-amber-50 dark:bg-[#121d21]"
+      >
+        <SheetHeader className="text-left">
+          <SheetTitle>Create a Suggestion</SheetTitle>
+          <SheetDescription>
             Submit a new suggestion. Suggestions are first approved by mods
             before becoming public.
-          </DrawerDescription>
-        </DrawerHeader>
-        <ProfileForm setOpen={setOpen} />
-        <DrawerFooter className="pt-2">
-          <DrawerClose asChild>
-            <Button variant="outline">Cancel</Button>
-          </DrawerClose>
-        </DrawerFooter>
-      </DrawerContent>
-    </Drawer>
+          </SheetDescription>
+        </SheetHeader>
+
+        <ProfileForm setOpen={setOpen}></ProfileForm>
+
+        <SheetFooter />
+      </SheetContent>
+    </Sheet>
   );
 }
 
@@ -59,12 +59,12 @@ function ProfileForm({ setOpen }: { setOpen: any }) {
       action={createSuggestion}
     >
       <div className="grid gap-3">
-        <Label htmlFor="textarea">Suggestion Description</Label>
         <Textarea
           id="textarea"
           name="description"
           placeholder="You can find sir in mech block at..."
           maxLength={1024}
+          className="border-black"
         />
       </div>
       <Button
