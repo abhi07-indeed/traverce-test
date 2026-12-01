@@ -15,7 +15,6 @@ import {
   ItemFooter,
 } from "@/components/ui/item";
 
-
 export type Suggestion = {
   id: number;
   created_at: Date;
