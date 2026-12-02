@@ -7,9 +7,6 @@ export async function createSuggestion(formData: FormData) {
   const description = formData.get("description");
   const tags = formData.getAll("tags");
 
-  console.log(description);
-  console.log(tags);
-
   const session = await auth();
 
   if (session == null) {

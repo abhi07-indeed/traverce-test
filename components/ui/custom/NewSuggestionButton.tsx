@@ -4,6 +4,19 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
 import {
+  Combobox,
+  ComboboxChip,
+  ComboboxChips,
+  ComboboxChipsInput,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxItem,
+  ComboboxList,
+  ComboboxValue,
+  useComboboxAnchor,
+} from "@/components/ui/combobox";
+
+import {
   Sheet,
   SheetContent,
   SheetFooter,
@@ -18,9 +31,10 @@ import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 
 import React from "react";
-import TagsSelector from "./TagsSelector";
 import { Label } from "../label";
 import { createSuggestion } from "@/app/suggestions/actions";
+
+const tags = ["Faculty", "Cabin", "Timing", "Office", "General"] as const;
 
 export default function NewSuggestionButton() {
   const [open, setOpen] = React.useState(false);
@@ -64,6 +78,8 @@ function ProfileForm({ setOpen }: { setOpen: any }) {
           placeholder="Enter your description here"
           maxLength={1024}
           className="border-black bg-white"
+          required
+          minLength={20}
         />
         <Label>Tags</Label>
         <TagsSelector name="tags" />
@@ -79,5 +95,48 @@ function ProfileForm({ setOpen }: { setOpen: any }) {
         Submit
       </Button>
     </form>
+  );
+}
+
+function TagsSelector({ name }: { name: string }) {
+  const anchor = useComboboxAnchor();
+
+  return (
+    <div className="">
+      <Combobox
+        multiple
+        autoHighlight
+        items={tags}
+        defaultValue={[tags[0]]}
+        name={name}
+        required
+      >
+        <ComboboxChips ref={anchor} className="w-full">
+          <ComboboxValue>
+            {(values) => (
+              <React.Fragment>
+                {values.map((value: string) => (
+                  <ComboboxChip key={value}>{value}</ComboboxChip>
+                ))}
+                <ComboboxChipsInput />
+              </React.Fragment>
+            )}
+          </ComboboxValue>
+        </ComboboxChips>
+        <ComboboxContent
+          anchor={anchor}
+          className={"bg-amber-50 dark:bg-[#121d21]"}
+        >
+          <ComboboxEmpty>No items found.</ComboboxEmpty>
+          <ComboboxList>
+            {(item) => (
+              <ComboboxItem key={item} value={item}>
+                {item}
+              </ComboboxItem>
+            )}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>
+    </div>
   );
 }
