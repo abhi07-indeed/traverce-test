@@ -3,6 +3,8 @@ import "./globals.css";
 import { Archivo_Black, Space_Grotesk } from "next/font/google";
 import type { Metadata } from "next";
 import { ThemeProvider } from "@wrksz/themes";
+import AppHeader from "@/components/ui/custom/AppHeader";
+import { Separator } from "@/components/ui/separator";
 
 const archivoBlack = Archivo_Black({
   subsets: ["latin"],
@@ -28,8 +30,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${archivoBlack.variable} ${spaceGrotesk.variable} h-full antialiased`}
     >
-      <body className={"min-h-full flex flex-col p-6"}>
+      <body className={"min-h-full flex flex-col p-5"}>
         <ThemeProvider attribute="class" defaultTheme="dark">
+          <AppHeader />
+          <Separator className={"my-4"}/>
           {children}
         </ThemeProvider>
       </body>
