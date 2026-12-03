@@ -173,7 +173,7 @@ export default function CampusNavigator({
             </div>
             <CardDescription>
               {toMeta && !fromMeta
-                ? "Destination autofilled. Enter your source to display the route map."
+                ? "Destination autofilled. Enter where you are to display the route map."
                 : "Select a starting location and destination across 2nd and 4th floors."}
             </CardDescription>
           </CardHeader>
