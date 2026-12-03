@@ -1,23 +1,21 @@
-import { Button } from "@/components/ui/button";
-import ComboBox from "@/components/ui/custom/Combobox";
-import { Locate, LocateFixed } from "lucide-react";
-import Link from "next/link";
+import CampusNavigator from "@/components/ui/custom/CampusNavigator";
 
-export default function NavigationPage() {
+export default async function NavigationPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
+  const params = await searchParams;
+  const initialTo = typeof params.to === "string" ? params.to : undefined;
+  const initialFrom = typeof params.from === "string" ? params.from : undefined;
+
   return (
-    <div className="flex flex-col flex-1 w-full max-w-md mx-auto gap-4 justify-center items-center">
-      <p className="text-4xl font-semibold text-center">
-        Where do you want to go?
-      </p>
-      <ComboBox icon={<Locate />} />
-      <ComboBox icon={<LocateFixed />} />
-      <Button
-        render={<Link href="/navigate" />}
-        nativeButton={false}
-        className="w-full h-15"
-      >
-        Go
-      </Button>
-    </div>
+    <main className="flex-1 py-2">
+      <CampusNavigator
+        key={`${initialTo ?? ""}|${initialFrom ?? ""}`}
+        initialTo={initialTo}
+        initialFrom={initialFrom}
+      />
+    </main>
   );
 }
