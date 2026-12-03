@@ -1,34 +1,3 @@
-import "@/app/globals.css";
-
-import { Archivo_Black, Space_Grotesk } from "next/font/google";
-import type { Metadata } from "next";
-import { Separator } from "@/components/ui/separator";
-import AppHeader from "@/components/ui/custom/AppHeader";
-
-const archivoBlack = Archivo_Black({
-  subsets: ["latin"],
-  weight: "400",
-  variable: "--font-head",
-  display: "swap",
-});
-
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-sans",
-  display: "swap",
-});
-
-export const metadata: Metadata = {
-  title: "Traverce",
-  description: "Indoor Campus Traversal for BMSCE",
-};
-
-export default function RootLayout({ children }: LayoutProps<"/">) {
-  return (
-    <>
-      <AppHeader />
-      <Separator className={"mt-4 mb-4"} />
-      {children}
-    </>
-  );
+export default function AltUILayout({ children }: LayoutProps<"/alt-ui">) {
+  return <div className="flex flex-col flex-1">{children}</div>;
 }

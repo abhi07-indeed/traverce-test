@@ -1,9 +1,6 @@
-import { ArrowBigDown, ArrowBigUp } from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Label } from "@/components/ui/label";
 
 import {
   Item,
@@ -13,12 +10,14 @@ import {
   ItemSeparator,
   ItemContent,
   ItemFooter,
-  ItemTitle,
 } from "@/components/ui/item";
+import SuggestionVoteButtons from "@/components/ui/custom/SuggestionVoteButtons";
+import type { UserVoteState } from "@/app/db/actions";
 
 export type Suggestion = {
   id: number;
   created_at: Date;
+  user_id?: string | null;
   username: string;
   user_profile: string;
   description: string;
@@ -30,8 +29,12 @@ export type Suggestion = {
 
 export default function SuggestionCard({
   suggestion,
+  userVote = 0,
+  isAuthenticated = false,
 }: {
   suggestion: Suggestion;
+  userVote?: UserVoteState;
+  isAuthenticated?: boolean;
 }) {
   const cleanDate = new Date(suggestion.created_at).toDateString();
 
@@ -56,23 +59,24 @@ export default function SuggestionCard({
         </ItemContent>
 
         <ItemActions className="flex-col">
-          <Button className={"p-2 w-18 justify-between gap-0.5 overflow-clip"}>
-            <ArrowBigUp />
-            <Label>{suggestion.upvotes}</Label>
-          </Button>
-          <Button
-            className={"p-2 w-18 justify-between gap-0.5 overflow-clip"}
-            variant={"destructive"}
-          >
-            <ArrowBigDown />
-            <Label className="scale-100">{suggestion.downvotes}</Label>
-          </Button>
+          <SuggestionVoteButtons
+            suggestionId={suggestion.id}
+            initialUpvotes={suggestion.upvotes}
+            initialDownvotes={suggestion.downvotes}
+            initialUserVote={userVote}
+            isAuthenticated={isAuthenticated}
+          />
         </ItemActions>
 
         <ItemSeparator className={"mb-0"} />
         <ItemFooter className="justify-start">
           {suggestion.tags.map((tag) => {
-            return <Badge key={tag}> {tag} </Badge>;
+            return (
+              <Badge key={tag} className="font-light">
+                {" "}
+                {tag}{" "}
+              </Badge>
+            );
           })}
         </ItemFooter>
       </Item>

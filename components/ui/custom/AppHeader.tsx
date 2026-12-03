@@ -3,30 +3,32 @@ import Link from "next/link";
 import UserIconButton from "./UserIconButton";
 import Image from "next/image";
 
-import { Label } from "@/components/ui/label";
 import { SessionProvider } from "next-auth/react";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 
 export default function AppHeader({ className }: React.ComponentProps<"div">) {
   return (
     <div
-      className={cn("flex flex-row items-center justify-between w-full bg-accent", className)}
+      className={cn(
+        "grid grid-cols-[1fr_auto_1fr] items-center w-full bg-background",
+        className
+      )}
     >
-      <div className="flex gap-2">
+      <div className="flex items-center justify-start gap-2">
         <AppDrawer />
       </div>
-      <Label className="text-3xl cursor-move">
-        <Image
-          src="/traverce_logo.png"
-          width={32}
-          height={32}
-          alt="logo"
-        ></Image>
-        <Link href={"/"}>Traverce</Link>
-      </Label>
-      <SessionProvider>
-        <UserIconButton />
-      </SessionProvider>
+      <Link
+        href="/"
+        className="flex items-center justify-center gap-2 font-head text-2xl sm:text-3xl font-medium whitespace-nowrap"
+      >
+        <Image src="/traverce_logo.png" width={32} height={32} alt="logo" />
+        <span>Traverce</span>
+      </Link>
+      <div className="flex items-center justify-end">
+        <SessionProvider>
+          <UserIconButton />
+        </SessionProvider>
+      </div>
     </div>
   );
 }

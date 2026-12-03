@@ -27,16 +27,19 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
+      suppressHydrationWarning
       lang="en"
       className={`${archivoBlack.variable} ${spaceGrotesk.variable} h-full antialiased`}
     >
-      <body className={"min-h-full flex flex-col"}>
+      <body className="min-h-dvh flex flex-col">
         <ThemeProvider attribute="class" defaultTheme="dark">
-          <AppHeader className="fixed z-2 p-5" />
-          <div className="p-5 mt-16">
-            <Separator className={" mb-4"} />
-            {children}
-          </div>
+          <header className="sticky top-0 z-40 bg-background">
+            <AppHeader className="px-5 py-4" />
+            <div className="px-5">
+              <Separator />
+            </div>
+          </header>
+          <main className="flex-1 flex flex-col p-5">{children}</main>
         </ThemeProvider>
       </body>
     </html>

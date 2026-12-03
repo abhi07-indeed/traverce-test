@@ -28,19 +28,18 @@ import {
 
 import { Textarea } from "@/components/ui/textarea";
 import { useSession } from "next-auth/react";
-import { useRouter } from "next/navigation";
 
 import React from "react";
 import { Label } from "../label";
 import { createSuggestion } from "@/app/suggestions/actions";
 
-const tags = ["Faculty", "Cabin", "Timing", "Office", "General"] as const;
+const tags = ["Faculty", "Cabin", "Time", "Office", "General"] as const;
 
 export default function NewSuggestionButton() {
   const [open, setOpen] = React.useState(false);
 
   return (
-    <Sheet modal>
+    <Sheet modal open={open} onOpenChange={setOpen}>
       <SheetTrigger render={<Button />}>New Suggestion</SheetTrigger>
       <SheetContent
         showCloseButton
@@ -61,14 +60,31 @@ export default function NewSuggestionButton() {
   );
 }
 
-function ProfileForm({ setOpen }: { setOpen: any }) {
-  const { status, data } = useSession();
-  const router = useRouter();
+function ProfileForm({
+  setOpen,
+}: {
+  setOpen: React.Dispatch<React.SetStateAction<boolean>>;
+}) {
+  const { status } = useSession();
+  const [isPending, startTransition] = React.useTransition();
+  const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
+
+  function handleSubmit(formData: FormData) {
+    setErrorMessage(null);
+    startTransition(async () => {
+      const result = await createSuggestion(formData);
+      if (result.error) {
+        setErrorMessage(result.error);
+        return;
+      }
+      setOpen(false);
+    });
+  }
 
   return (
     <form
       className={cn("grid items-start gap-6 px-4")}
-      action={createSuggestion}
+      action={handleSubmit}
     >
       <div className="flex flex-col gap-3 w-full">
         <Label>Description</Label>
@@ -77,22 +93,21 @@ function ProfileForm({ setOpen }: { setOpen: any }) {
           name="description"
           placeholder="Enter your description here"
           maxLength={1024}
-          className="border-black bg-white"
+          className="border-border bg-white text-black dark:bg-[#1a282d] dark:text-foreground"
           required
           minLength={20}
         />
         <Label>Tags</Label>
         <TagsSelector name="tags" />
+        {errorMessage && (
+          <p className="text-sm text-destructive">{errorMessage}</p>
+        )}
       </div>
       <Button
-        disabled={status !== "authenticated"}
-        onClick={() => {
-          setOpen(false);
-          router.refresh();
-        }}
+        disabled={status !== "authenticated" || isPending}
         type="submit"
       >
-        Submit
+        {isPending ? "Submitting..." : "Submit"}
       </Button>
     </form>
   );
