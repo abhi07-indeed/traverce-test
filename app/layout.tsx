@@ -30,11 +30,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${archivoBlack.variable} ${spaceGrotesk.variable} h-full antialiased`}
     >
-      <body className={"min-h-full flex flex-col p-5"}>
+      <body className={"min-h-full flex flex-col"}>
         <ThemeProvider attribute="class" defaultTheme="dark">
-          <AppHeader />
-          <Separator className={"my-4"}/>
-          {children}
+          <AppHeader className="fixed z-2 p-5" />
+          <div className="p-5 mt-16">
+            <Separator className={" mb-4"} />
+            {children}
+          </div>
         </ThemeProvider>
       </body>
     </html>
