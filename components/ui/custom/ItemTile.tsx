@@ -3,6 +3,7 @@
 import { ArrowRightIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { SheetClose } from "@/components/ui/sheet";
 import { ReactNode } from "react";
 
 import { useRouter } from "next/navigation";
@@ -37,11 +38,13 @@ export default function ItemTile({
         </ItemContent>
 
         <ItemActions>
-          {" "}
-          <Button size={"icon"} onClick={() => router.push(`${redirectTo}`)}>
-            {" "}
+          <SheetClose
+            render={
+              <Button size="icon" onClick={() => router.push(redirectTo)} />
+            }
+          >
             <ArrowRightIcon />
-          </Button>{" "}
+          </SheetClose>
         </ItemActions>
       </Item>
     </Card>
