@@ -28,6 +28,7 @@ import {
   Card,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -165,165 +166,6 @@ export default function CampusNavigator({
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 lg:grid lg:grid-cols-[380px_1fr] lg:items-start">
       <div className="flex flex-col gap-4">
-        <Card>
-          <CardHeader>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <CardTitle className="text-xl">CSE Navigator</CardTitle>
-              <Badge>BSNPJ Block</Badge>
-            </div>
-            <CardDescription>
-              {toMeta && !fromMeta
-                ? "Destination autofilled. Enter where you are to display the route map."
-                : "Select a starting location and destination across 2nd and 4th floors."}
-            </CardDescription>
-          </CardHeader>
-
-          <CardContent className="flex flex-col gap-4">
-            <Field>
-              <div className="flex items-center justify-between gap-2">
-                <FieldLabel>From (Source)</FieldLabel>
-                {fromMeta ? (
-                  <Badge variant="outline">{fromMeta.floorTitle}</Badge>
-                ) : null}
-              </div>
-              <ComboBox
-                icon={<Navigation />}
-                value={from}
-                onValueChange={handleFromChange}
-                placeholder="Select starting location..."
-                inputClassName="h-12"
-                ariaLabel="Source location"
-              />
-            </Field>
-
-            <Field>
-              <div className="flex items-center justify-between gap-2">
-                <FieldLabel>To (Destination)</FieldLabel>
-                {toMeta ? (
-                  <Badge variant="secondary">{toMeta.floorTitle}</Badge>
-                ) : null}
-              </div>
-              <ComboBox
-                icon={<LocateFixed />}
-                value={to}
-                onValueChange={handleToChange}
-                placeholder="Select destination..."
-                inputClassName="h-12"
-                ariaLabel="Destination location"
-              />
-            </Field>
-
-            <div className="flex gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                className="flex-1"
-                disabled={!from && !to}
-                onClick={handleSwap}
-              >
-                <ArrowUpDown />
-                Swap
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                disabled={!from && !to}
-                onClick={handleClear}
-              >
-                <X />
-                Clear
-              </Button>
-            </div>
-
-            {isCrossFloor ? (
-              <>
-                <Separator />
-                <Field orientation="horizontal" className="justify-between">
-                  <FieldLabel htmlFor="prefer-lift">
-                    Prefer Lift (Accessible)
-                  </FieldLabel>
-                  <Switch
-                    id="prefer-lift"
-                    checked={preferLift}
-                    onCheckedChange={(checked) => {
-                      setPreferLift(checked);
-                      setActiveLegIndex(0);
-                    }}
-                  />
-                </Field>
-              </>
-            ) : null}
-          </CardContent>
-        </Card>
-
-        {!fromMeta && !toMeta ? (
-          <Alert>
-            <MapPin />
-            <AlertTitle>Enter Source & Destination</AlertTitle>
-            <AlertDescription>
-              Pick both rooms above to plot the shortest path on the map.
-            </AlertDescription>
-          </Alert>
-        ) : null}
-
-        {toMeta && !fromMeta ? (
-          <Alert status="info">
-            <LocateFixed />
-            <AlertTitle>
-              Destination: {toMeta.label} ({toMeta.floorTitle})
-            </AlertTitle>
-            <AlertDescription>
-              Input your starting location above to display the map route.
-            </AlertDescription>
-          </Alert>
-        ) : null}
-
-        {fromMeta && !toMeta ? (
-          <Alert status="info">
-            <Navigation />
-            <AlertTitle>
-              Source: {fromMeta.label} ({fromMeta.floorTitle})
-            </AlertTitle>
-            <AlertDescription>
-              Select your destination above to display the map route.
-            </AlertDescription>
-          </Alert>
-        ) : null}
-
-        {route?.kind === "same-place" ? (
-          <Alert status="success">
-            <CheckCircle2 />
-            <AlertTitle>You are already at your destination</AlertTitle>
-            <AlertDescription>
-              {route.label} ({FLOORS[route.floorKey].title})
-            </AlertDescription>
-          </Alert>
-        ) : null}
-
-        {route?.kind === "same-floor" ? (
-          <Alert status="success">
-            <RouteIcon />
-            <AlertTitle>Route ready on {route.leg.floor.title}</AlertTitle>
-            <AlertDescription>
-              {fromMeta?.label} → {toMeta?.label} •{" "}
-              {Math.max(0, route.leg.checkpoints.length - 1)} turns
-            </AlertDescription>
-          </Alert>
-        ) : null}
-
-        {route?.kind === "cross-floor" ? (
-          <Alert status="info">
-            <ArrowRightLeft />
-            <AlertTitle>Cross-floor via {route.connectorLabel}</AlertTitle>
-            <AlertDescription>
-              Step 1 on {route.legs[0].floor.title} to {route.connectorLabel},
-              then go{" "}
-              {route.legs[0].floorKey === "floor2" ? "up" : "down"} to{" "}
-              {route.legs[1].floor.title}.
-            </AlertDescription>
-          </Alert>
-        ) : null}
-
         {!route ? (
           <Button
             type="button"
@@ -335,9 +177,7 @@ export default function CampusNavigator({
             {showPreviewMap ? "Hide Floor Map Preview" : "Browse Floor Maps"}
           </Button>
         ) : null}
-      </div>
 
-      <div className="flex flex-col gap-4">
         {route?.kind === "same-floor" ? (
           <RouteMapCard
             floorKey={route.leg.floorKey}
@@ -418,60 +258,6 @@ export default function CampusNavigator({
           />
         ) : null}
 
-        {route?.kind === "same-floor" || route?.kind === "cross-floor" ? (
-          <Card>
-            <CardContent>
-              <Accordion>
-                <AccordionItem value="directions" className="border-0 shadow-none">
-                  <AccordionTrigger className="px-0 py-1 hover:bg-transparent data-[open]:bg-transparent">
-                    <span className="flex items-center gap-2">
-                      <CornerDownRight className="size-4" />
-                      Step-by-Step Directions
-                    </span>
-                  </AccordionTrigger>
-                  <AccordionContent className="bg-transparent px-0 pt-3 pb-0">
-                    {route.kind === "same-floor" ? (
-                      <StepList steps={route.leg.steps} />
-                    ) : (
-                      <div className="flex flex-col gap-4">
-                        <div className="flex flex-col gap-2">
-                          <div className="flex items-center justify-between gap-2">
-                            <Badge>Step 1: {route.legs[0].floor.title}</Badge>
-                            <Button
-                              type="button"
-                              size="xs"
-                              variant={activeLegIndex === 0 ? "default" : "outline"}
-                              onClick={() => setActiveLegIndex(0)}
-                            >
-                              Show on map
-                            </Button>
-                          </div>
-                          <StepList steps={route.legs[0].steps} />
-                        </div>
-                        <Separator />
-                        <div className="flex flex-col gap-2">
-                          <div className="flex items-center justify-between gap-2">
-                            <Badge>Step 2: {route.legs[1].floor.title}</Badge>
-                            <Button
-                              type="button"
-                              size="xs"
-                              variant={activeLegIndex === 1 ? "default" : "outline"}
-                              onClick={() => setActiveLegIndex(1)}
-                            >
-                              Show on map
-                            </Button>
-                          </div>
-                          <StepList steps={route.legs[1].steps} />
-                        </div>
-                      </div>
-                    )}
-                  </AccordionContent>
-                </AccordionItem>
-              </Accordion>
-            </CardContent>
-          </Card>
-        ) : null}
-
         {!route && showPreviewMap ? (
           <RouteMapCard
             floorKey={previewFloorKey}
@@ -507,6 +293,157 @@ export default function CampusNavigator({
               </CardDescription>
             </CardHeader>
           </Card>
+        ) : null}
+      </div>
+
+      <div className="flex flex-col gap-4">
+        <Card>
+          <CardContent className="flex flex-col gap-4">
+            <Field>
+              <div className="flex items-center justify-between gap-2">
+                <FieldLabel>From (Source)</FieldLabel>
+                {fromMeta ? (
+                  <Badge variant="outline">{fromMeta.floorTitle}</Badge>
+                ) : null}
+              </div>
+              <ComboBox
+                icon={<Navigation />}
+                value={from}
+                onValueChange={handleFromChange}
+                placeholder="Select starting location..."
+                inputClassName="h-12"
+                ariaLabel="Source location"
+              />
+            </Field>
+
+            <Field>
+              <div className="flex items-center justify-between gap-2">
+                <FieldLabel>To (Destination)</FieldLabel>
+                {toMeta ? (
+                  <Badge variant="secondary">{toMeta.floorTitle}</Badge>
+                ) : null}
+              </div>
+              <ComboBox
+                icon={<LocateFixed />}
+                value={to}
+                onValueChange={handleToChange}
+                placeholder="Select destination..."
+                inputClassName="h-12"
+                ariaLabel="Destination location"
+              />
+            </Field>
+
+            <div className="flex gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                className="flex-1"
+                disabled={!from && !to}
+                onClick={handleSwap}
+              >
+                <ArrowUpDown />
+                Swap
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={!from && !to}
+                onClick={handleClear}
+              >
+                <X />
+                Clear
+              </Button>
+            </div>
+
+            {isCrossFloor ? (
+              <>
+                <Separator />
+                <Field orientation="horizontal" className="justify-between">
+                  <FieldLabel htmlFor="prefer-lift">
+                    Prefer Lift (Accessible)
+                  </FieldLabel>
+                  <Switch
+                    id="prefer-lift"
+                    checked={preferLift}
+                    onCheckedChange={(checked) => {
+                      setPreferLift(checked);
+                      setActiveLegIndex(0);
+                    }}
+                  />
+                </Field>
+              </>
+            ) : null}
+          </CardContent>
+
+          <CardFooter>
+            {!fromMeta && !toMeta ? (
+              <Alert>
+                <MapPin />
+                <AlertTitle>Enter Source & Destination</AlertTitle>
+                <AlertDescription>
+                  Pick both rooms above to plot the shortest path on the map.
+                </AlertDescription>
+              </Alert>
+            ) : null}
+
+            {fromMeta && !toMeta ? (
+              <Alert status="info">
+                <Navigation />
+                <AlertTitle>
+                  Source: {fromMeta.label} ({fromMeta.floorTitle})
+                </AlertTitle>
+                <AlertDescription>
+                  Select your destination above to display the map route.
+                </AlertDescription>
+              </Alert>
+            ) : null}
+
+            {route?.kind === "same-place" ? (
+              <Alert status="success">
+                <CheckCircle2 />
+                <AlertTitle>You are already at your destination</AlertTitle>
+                <AlertDescription>
+                  {route.label} ({FLOORS[route.floorKey].title})
+                </AlertDescription>
+              </Alert>
+            ) : null}
+
+            {route?.kind === "same-floor" ? (
+              <Alert status="success">
+                <RouteIcon />
+                <AlertTitle>Route ready on {route.leg.floor.title}</AlertTitle>
+                <AlertDescription>
+                  {fromMeta?.label} → {toMeta?.label} •{" "}
+                  {Math.max(0, route.leg.checkpoints.length - 1)} turns
+                </AlertDescription>
+              </Alert>
+            ) : null}
+
+            {route?.kind === "cross-floor" ? (
+              <Alert status="info">
+                <ArrowRightLeft />
+                <AlertTitle>Cross-floor via {route.connectorLabel}</AlertTitle>
+                <AlertDescription>
+                  Step 1 on {route.legs[0].floor.title} to{" "}
+                  {route.connectorLabel}, then go{" "}
+                  {route.legs[0].floorKey === "floor2" ? "up" : "down"} to{" "}
+                  {route.legs[1].floor.title}.
+                </AlertDescription>
+              </Alert>
+            ) : null}
+          </CardFooter>
+        </Card>
+
+        {toMeta && !fromMeta ? (
+          <Alert status="info">
+            <LocateFixed />
+            <AlertTitle>
+              Destination: {toMeta.label} ({toMeta.floorTitle})
+            </AlertTitle>
+            <AlertDescription>
+              Input your starting location above to display the map route.
+            </AlertDescription>
+          </Alert>
         ) : null}
       </div>
     </div>
