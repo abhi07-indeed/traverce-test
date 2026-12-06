@@ -32,7 +32,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${archivoBlack.variable} ${spaceGrotesk.variable} h-full antialiased`}
     >
       <body className="min-h-dvh flex flex-col">
-        <ThemeProvider attribute="class" defaultTheme="dark">
+        <ThemeProvider attribute="class" defaultTheme="light">
           <header className="sticky top-0 z-40 bg-background">
             <AppHeader className="px-5 py-4" />
             <div className="px-5">

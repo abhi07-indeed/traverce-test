@@ -16,29 +16,35 @@ import {
 
 import {
   MenuIcon,
-  CompassIcon,
   BuildingIcon,
   ScrollIcon,
   UserRoundIcon,
+  CompassIcon
 } from "lucide-react";
 
 const itemTiles = [
   {
+    icon: <CompassIcon />,
+    title: "Navigate",
+    description: "Traverse the campus effortlessly (false)",
+    redirectTo: "/navigate",
+  },
+  {
     icon: <UserRoundIcon />,
     title: "Faculty",
-    description: "Find cabin and other details",
+    description: "Find cabin details & available timings",
     redirectTo: "/",
   },
   {
     icon: <BuildingIcon />,
     title: "Offices",
-    description: "Find offices and their timings",
+    description: "Find office details & timings",
     redirectTo: "/",
   },
   {
     icon: <ScrollIcon />,
     title: "Suggestions",
-    description: "Explore suggestions or submit your own",
+    description: "Explore user suggestions or submit your own",
     redirectTo: "/suggestions",
   },
 ];

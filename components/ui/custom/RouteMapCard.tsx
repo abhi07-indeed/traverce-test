@@ -9,7 +9,6 @@ import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -779,17 +778,6 @@ export default function RouteMapCard({
           )}
         </div>
       </CardContent>
-
-      {/* <CardFooter className="flex-wrap justify-between gap-2 text-xs">
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge className="bg-[#22c55e] text-black">S Start</Badge>
-          <Badge>1..N Turns</Badge>
-          <Badge variant="destructive">D Destination</Badge>
-        </div>
-        <span className="text-muted-foreground">
-          Double-tap / double-click map to toggle zoom
-        </span>
-      </CardFooter> */}
     </Card>
   );
 }
