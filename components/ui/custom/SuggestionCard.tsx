@@ -54,7 +54,7 @@ export default function SuggestionCard({
           </div>
         </ItemHeader>
 
-        <ItemContent className="text-left">
+        <ItemContent className="min-w-0 text-left wrap-anywhere">
           {suggestion.description}
         </ItemContent>
 

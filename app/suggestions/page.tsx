@@ -1,9 +1,5 @@
-import { Suspense } from "react";
 import { auth } from "@/auth";
 import { retrieveSuggestions, retrieveUserVotes } from "../db/actions";
-import { Spinner } from "@/components/ui/spinner";
-import { SessionProvider } from "next-auth/react";
-import NewSuggestionButton from "@/components/ui/custom/NewSuggestionButton";
 import SuggestionCard from "@/components/ui/custom/SuggestionCard";
 
 export default async function Suggestions() {
@@ -21,20 +17,17 @@ export default async function Suggestions() {
 
   return (
     <div className="flex flex-col gap-3 w-full max-w-2xl mx-auto">
-      <Suspense fallback={<Spinner />}>
-        <div className="flex flex-col gap-3">
-          {data!.map((suggestion) => {
-            return (
-              <SuggestionCard
-                key={suggestion.id}
-                suggestion={suggestion}
-                userVote={userVotes[suggestion.id] ?? 0}
-                isAuthenticated={Boolean(userId)}
-              />
-            );
-          })}
-        </div>
-      </Suspense>
+      <div className="flex flex-col gap-3">
+        {data!.map((suggestion) => (
+          <SuggestionCard
+            key={suggestion.id}
+            suggestion={suggestion}
+            userVote={userVotes[suggestion.id] ?? 0}
+            isAuthenticated={Boolean(userId)}
+          />
+        ))}
+      </div>
+      <div className="mb-14"></div>
     </div>
   );
 }
