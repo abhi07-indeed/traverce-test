@@ -17,7 +17,7 @@ type VoteState = {
 
 function computeNextVoteState(
   current: VoteState,
-  voteType: VoteDirection
+  voteType: VoteDirection,
 ): VoteState {
   if (current.userVote === voteType) {
     return {
@@ -63,7 +63,7 @@ export default function SuggestionVoteButtons({
       downvotes: initialDownvotes,
       userVote: initialUserVote,
     },
-    computeNextVoteState
+    computeNextVoteState,
   );
 
   function handleVote(voteType: VoteDirection) {
@@ -104,7 +104,7 @@ export default function SuggestionVoteButtons({
   ];
 
   return (
-    <div className="flex flex-col items-end gap-2">
+    <div className="flex flex-col gap-2">
       {voteOptions.map(({ direction, count, variant, label, Icon }) => {
         const isActive = optimisticVote.userVote === direction;
         return (
@@ -116,9 +116,7 @@ export default function SuggestionVoteButtons({
             aria-label={label}
             aria-pressed={isActive}
             onClick={() => handleVote(direction)}
-            className={cn(
-              "p-2 w-18 justify-between gap-0.5 overflow-clip",
-            )}
+            className={cn("p-2 w-18 justify-between gap-0.5 overflow-clip")}
           >
             <Icon className={cn(isActive && "fill-current")} />
             <span className="text-sm leading-none font-head font-medium select-none">

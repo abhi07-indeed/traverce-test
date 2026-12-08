@@ -1,10 +1,6 @@
-import { Suspense } from "react";
 import { auth } from "@/auth";
 import { retrieveSuggestions, retrieveUserVotes } from "../db/actions";
-import { Spinner } from "@/components/ui/spinner";
-import { SessionProvider } from "next-auth/react";
-import NewSuggestionButton from "@/components/ui/custom/NewSuggestionButton";
-import SuggestionCard from "@/components/ui/custom/SuggestionCard";
+import SuggestionList from "@/components/ui/custom/SuggestionList";
 
 export default async function Suggestions() {
   const [session, { data, error }] = await Promise.all([
@@ -21,23 +17,12 @@ export default async function Suggestions() {
 
   return (
     <div className="flex flex-col gap-3 w-full max-w-2xl mx-auto">
-      <SessionProvider>
-        <NewSuggestionButton />
-      </SessionProvider>
-      <Suspense fallback={<Spinner />}>
-        <div className="flex flex-col gap-3">
-          {data!.map((suggestion) => {
-            return (
-              <SuggestionCard
-                key={suggestion.id}
-                suggestion={suggestion}
-                userVote={userVotes[suggestion.id] ?? 0}
-                isAuthenticated={Boolean(userId)}
-              />
-            );
-          })}
-        </div>
-      </Suspense>
+      <SuggestionList
+        suggestions={data!}
+        userVotes={userVotes}
+        isAuthenticated={Boolean(userId)}
+      />
+      <div className="mb-14"></div>
     </div>
   );
 }
