@@ -52,7 +52,7 @@ export default async function AppDrawer() {
       <SheetContent
         showCloseButton={false}
         side="left"
-        className="bg-amber-50 dark:bg-[#121d21]"
+        // className="bg-amber-50 dark:bg-[#121d21]"
       >
         <SheetHeader className="items-center gap-4">
           <Image

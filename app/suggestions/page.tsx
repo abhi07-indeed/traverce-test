@@ -21,9 +21,6 @@ export default async function Suggestions() {
 
   return (
     <div className="flex flex-col gap-3 w-full max-w-2xl mx-auto">
-      <SessionProvider>
-        <NewSuggestionButton />
-      </SessionProvider>
       <Suspense fallback={<Spinner />}>
         <div className="flex flex-col gap-3">
           {data!.map((suggestion) => {

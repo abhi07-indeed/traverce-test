@@ -54,11 +54,11 @@ export default function SuggestionCard({
           </div>
         </ItemHeader>
 
-        <ItemContent className="text-justify">
+        <ItemContent className="text-left">
           {suggestion.description}
         </ItemContent>
 
-        <ItemActions className="flex-col">
+        <ItemActions>
           <SuggestionVoteButtons
             suggestionId={suggestion.id}
             initialUpvotes={suggestion.upvotes}
