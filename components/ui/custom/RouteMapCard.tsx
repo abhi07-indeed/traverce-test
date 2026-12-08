@@ -80,6 +80,7 @@ export default function RouteMapCard({
   const [viewport, setViewport] = useState({ width: 0, height: 0 });
   const [view, setView] = useState<ViewState>({ zoom: 1, tx: 0, ty: 0 });
   const [rotation, setRotation] = useState(0);
+  const rotationRef = useRef(rotation);
   const viewRef = useRef<ViewState>({ zoom: 1, tx: 0, ty: 0 });
   const [isDragging, setIsDragging] = useState(false);
 
@@ -114,7 +115,7 @@ export default function RouteMapCard({
       ty: number,
       vw: number,
       vh: number,
-      angle = rotation,
+      angle = rotationRef.current,
     ): ViewState => {
       if (vw <= 0 || vh <= 0) return { zoom: 1, tx: 0, ty: 0 };
       const clampedZoom = clamp(zoom, MIN_ZOOM, MAX_ZOOM);
@@ -133,7 +134,7 @@ export default function RouteMapCard({
 
       return { zoom: clampedZoom, tx: clampedTx, ty: clampedTy };
     },
-    [floor.height, floor.width, rotation],
+    [floor.height, floor.width],
   );
 
   const resetView = useCallback(
@@ -145,6 +146,7 @@ export default function RouteMapCard({
 
   const rotateMap = (delta: number) => {
     const angle = (rotation + delta + 360) % 360;
+    rotationRef.current = angle;
     setRotation(angle);
     commitView(
       clampTransform(
