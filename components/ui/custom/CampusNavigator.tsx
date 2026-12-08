@@ -5,7 +5,6 @@ import {
   ArrowRightLeft,
   ArrowUpDown,
   CheckCircle2,
-  CornerDownRight,
   Flag,
   LocateFixed,
   Map as MapIcon,
@@ -15,19 +14,12 @@ import {
   X,
 } from "lucide-react";
 
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
@@ -44,52 +36,12 @@ import {
   FLOORS,
   getPlaceMeta,
 } from "@/lib/maps/floors";
-import type { DirectionStep, FloorKey } from "@/lib/maps/types";
+import type { FloorKey } from "@/lib/maps/types";
 import { cn } from "@/lib/utils";
 
 export interface CampusNavigatorProps {
   initialTo?: string;
   initialFrom?: string;
-}
-
-function StepList({ steps }: { steps: DirectionStep[] }) {
-  return (
-    <ol className="flex flex-col gap-2">
-      {steps.map((step, index) => (
-        <li
-          key={`${step.nodeId}-${index}`}
-          className="flex items-start gap-2.5 text-sm"
-        >
-          <Badge
-            variant={
-              step.kind === "start"
-                ? "secondary"
-                : step.kind === "arrive"
-                  ? "destructive"
-                  : "default"
-            }
-            className="mt-0.5 shrink-0"
-          >
-            {step.kind === "start"
-              ? "S"
-              : step.kind === "arrive"
-                ? "D"
-                : step.checkpointIndex}
-          </Badge>
-          <span className="leading-snug text-foreground">
-            {step.kind === "start" && <>Start at {step.label}</>}
-            {step.kind === "turn" && (
-              <>
-                Turn <span className="font-semibold">{step.direction}</span>{" "}
-                near {step.label}
-              </>
-            )}
-            {step.kind === "arrive" && <>Arrive at {step.label}</>}
-          </span>
-        </li>
-      ))}
-    </ol>
-  );
 }
 
 export default function CampusNavigator({
@@ -185,7 +137,6 @@ export default function CampusNavigator({
             graph={route.leg.graph}
             result={route.leg.result}
             checkpoints={route.leg.checkpoints}
-            subtitle={`${fromMeta?.label} → ${toMeta?.label}`}
             badges={[
               {
                 label: `${Math.max(0, route.leg.checkpoints.length - 1)} turns`,
@@ -215,11 +166,6 @@ export default function CampusNavigator({
                   ? "LIFT"
                   : "STAIR"
                 : "D"
-            }
-            subtitle={
-              activeLegIndex === 0
-                ? `Step 1: ${fromMeta?.label} → ${route.connectorLabel}`
-                : `Step 2: ${route.connectorLabel} → ${toMeta?.label}`
             }
             badges={[
               {
@@ -253,7 +199,6 @@ export default function CampusNavigator({
             checkpoints={[]}
             highlightNodeId={route.nodeId}
             highlightKind="same"
-            subtitle={route.label}
             badges={[{ label: "Current Location", variant: "secondary" }]}
           />
         ) : null}
@@ -268,11 +213,6 @@ export default function CampusNavigator({
             highlightNodeId={previewNodeId}
             highlightKind={previewHighlightKind}
             floorTabs={previewTabs}
-            subtitle={
-              toMeta && toMeta.floorKey === previewFloorKey
-                ? `Pinned destination: ${toMeta.label}`
-                : "Floor plan preview — select Source & Destination to trace a route"
-            }
             badges={[{ label: "Preview", variant: "outline" }]}
           />
         ) : null}
@@ -286,11 +226,6 @@ export default function CampusNavigator({
                   ? `Destination Ready: ${toMeta.label}`
                   : "Map Waiting for Route"}
               </CardTitle>
-              <CardDescription>
-                {toMeta
-                  ? `Enter your starting point on the left to plot the route to ${toMeta.label} (${toMeta.floorTitle}).`
-                  : "Select your starting location and destination on the left to display the interactive pinch-to-zoom floor map."}
-              </CardDescription>
             </CardHeader>
           </Card>
         ) : null}
@@ -346,7 +281,7 @@ export default function CampusNavigator({
               </Button>
               <Button
                 type="button"
-                variant="outline"
+                variant="destructive"
                 disabled={!from && !to}
                 onClick={handleClear}
               >
@@ -380,9 +315,6 @@ export default function CampusNavigator({
               <Alert>
                 <MapPin />
                 <AlertTitle>Enter Source & Destination</AlertTitle>
-                <AlertDescription>
-                  Pick both rooms above to plot the shortest path on the map.
-                </AlertDescription>
               </Alert>
             ) : null}
 
@@ -392,9 +324,6 @@ export default function CampusNavigator({
                 <AlertTitle>
                   Source: {fromMeta.label} ({fromMeta.floorTitle})
                 </AlertTitle>
-                <AlertDescription>
-                  Select your destination above to display the map route.
-                </AlertDescription>
               </Alert>
             ) : null}
 
@@ -402,9 +331,6 @@ export default function CampusNavigator({
               <Alert status="success">
                 <CheckCircle2 />
                 <AlertTitle>You are already at your destination</AlertTitle>
-                <AlertDescription>
-                  {route.label} ({FLOORS[route.floorKey].title})
-                </AlertDescription>
               </Alert>
             ) : null}
 
@@ -412,10 +338,6 @@ export default function CampusNavigator({
               <Alert status="success">
                 <RouteIcon />
                 <AlertTitle>Route ready on {route.leg.floor.title}</AlertTitle>
-                <AlertDescription>
-                  {fromMeta?.label} → {toMeta?.label} •{" "}
-                  {Math.max(0, route.leg.checkpoints.length - 1)} turns
-                </AlertDescription>
               </Alert>
             ) : null}
 
@@ -423,12 +345,6 @@ export default function CampusNavigator({
               <Alert status="info">
                 <ArrowRightLeft />
                 <AlertTitle>Cross-floor via {route.connectorLabel}</AlertTitle>
-                <AlertDescription>
-                  Step 1 on {route.legs[0].floor.title} to{" "}
-                  {route.connectorLabel}, then go{" "}
-                  {route.legs[0].floorKey === "floor2" ? "up" : "down"} to{" "}
-                  {route.legs[1].floor.title}.
-                </AlertDescription>
               </Alert>
             ) : null}
           </CardFooter>
@@ -440,9 +356,6 @@ export default function CampusNavigator({
             <AlertTitle>
               Destination: {toMeta.label} ({toMeta.floorTitle})
             </AlertTitle>
-            <AlertDescription>
-              Input your starting location above to display the map route.
-            </AlertDescription>
           </Alert>
         ) : null}
       </div>

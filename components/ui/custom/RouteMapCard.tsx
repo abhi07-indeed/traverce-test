@@ -1,17 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Focus, Minus, Plus, RotateCcw } from "lucide-react";
+import { Focus, Minus, Plus, RotateCcw, RotateCw } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { FloorData, FloorKey, Graph, PathResult } from "@/lib/maps/types";
 import { cn } from "@/lib/utils";
 
@@ -43,7 +37,6 @@ export interface RouteMapCardProps {
   startMarkerLabel?: string;
   endMarkerLabel?: string;
   floorTabs?: FloorTab[];
-  subtitle?: string;
   badges?: {
     label: string;
     variant?: "default" | "secondary" | "outline" | "destructive";
@@ -53,6 +46,21 @@ export interface RouteMapCardProps {
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
+}
+
+function rotatedPoint(
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  rotation: number,
+) {
+  const dx = x - width / 2;
+  const dy = y - height / 2;
+  if (rotation === 90) return { x: -dy, y: dx };
+  if (rotation === 180) return { x: -dx, y: -dy };
+  if (rotation === 270) return { x: dy, y: -dx };
+  return { x: dx, y: dy };
 }
 
 export default function RouteMapCard({
@@ -66,13 +74,13 @@ export default function RouteMapCard({
   startMarkerLabel = "S",
   endMarkerLabel = "D",
   floorTabs,
-  subtitle,
   badges,
   className,
 }: RouteMapCardProps) {
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const [viewport, setViewport] = useState({ width: 0, height: 0 });
   const [view, setView] = useState<ViewState>({ zoom: 1, tx: 0, ty: 0 });
+  const [rotation, setRotation] = useState(0);
   const viewRef = useRef<ViewState>({ zoom: 1, tx: 0, ty: 0 });
   const [isDragging, setIsDragging] = useState(false);
 
@@ -107,26 +115,26 @@ export default function RouteMapCard({
       ty: number,
       vw: number,
       vh: number,
+      angle = rotation,
     ): ViewState => {
       if (vw <= 0 || vh <= 0) return { zoom: 1, tx: 0, ty: 0 };
       const clampedZoom = clamp(zoom, MIN_ZOOM, MAX_ZOOM);
-      const base = Math.min(vw / floor.width, vh / floor.height);
+      const rotated = angle % 180 !== 0;
+      const mapWidth = rotated ? floor.height : floor.width;
+      const mapHeight = rotated ? floor.width : floor.height;
+      const base = Math.min(vw / mapWidth, vh / mapHeight);
       const eff = base * clampedZoom;
-      const scaledW = floor.width * eff;
-      const scaledH = floor.height * eff;
+      const scaledW = mapWidth * eff;
+      const scaledH = mapHeight * eff;
 
       const clampedTx =
-        scaledW <= vw
-          ? (vw - scaledW) / 2
-          : clamp(tx, vw - scaledW, 0);
+        scaledW <= vw ? 0 : clamp(tx, (vw - scaledW) / 2, (scaledW - vw) / 2);
       const clampedTy =
-        scaledH <= vh
-          ? (vh - scaledH) / 2
-          : clamp(ty, vh - scaledH, 0);
+        scaledH <= vh ? 0 : clamp(ty, (vh - scaledH) / 2, (scaledH - vh) / 2);
 
       return { zoom: clampedZoom, tx: clampedTx, ty: clampedTy };
     },
-    [floor.height, floor.width],
+    [floor.height, floor.width, rotation],
   );
 
   const resetView = useCallback(
@@ -140,19 +148,22 @@ export default function RouteMapCard({
     (factor: number, cx: number, cy: number, vw: number, vh: number) => {
       if (vw <= 0 || vh <= 0) return;
       const { zoom: z0, tx: tx0, ty: ty0 } = viewRef.current;
-      const base = Math.min(vw / floor.width, vh / floor.height);
+      const rotated = rotation % 180 !== 0;
+      const mapWidth = rotated ? floor.height : floor.width;
+      const mapHeight = rotated ? floor.width : floor.height;
+      const base = Math.min(vw / mapWidth, vh / mapHeight);
       const s0 = base * z0;
       const nextZoom = clamp(z0 * factor, MIN_ZOOM, MAX_ZOOM);
       const s1 = base * nextZoom;
 
-      const mapX = (cx - tx0) / s0;
-      const mapY = (cy - ty0) / s0;
-      const nextTx = cx - mapX * s1;
-      const nextTy = cy - mapY * s1;
+      const mapX = (cx - vw / 2 - tx0) / s0;
+      const mapY = (cy - vh / 2 - ty0) / s0;
+      const nextTx = cx - vw / 2 - mapX * s1;
+      const nextTy = cy - vh / 2 - mapY * s1;
 
       commitView(clampTransform(nextZoom, nextTx, nextTy, vw, vh));
     },
-    [clampTransform, commitView, floor.height, floor.width],
+    [clampTransform, commitView, floor.height, floor.width, rotation],
   );
 
   const fitRoute = useCallback(() => {
@@ -179,16 +190,26 @@ export default function RouteMapCard({
     for (const id of focusIds) {
       const node = graph.nodes[id];
       if (!node) continue;
-      minX = Math.min(minX, node.x);
-      minY = Math.min(minY, node.y);
-      maxX = Math.max(maxX, node.x);
-      maxY = Math.max(maxY, node.y);
+      const point = rotatedPoint(
+        node.x,
+        node.y,
+        floor.width,
+        floor.height,
+        rotation,
+      );
+      minX = Math.min(minX, point.x);
+      minY = Math.min(minY, point.y);
+      maxX = Math.max(maxX, point.x);
+      maxY = Math.max(maxY, point.y);
     }
 
     const pad = focusIds.length === 1 ? 360 : 220;
     const boxW = Math.max(1, maxX - minX + pad * 2);
     const boxH = Math.max(1, maxY - minY + pad * 2);
-    const base = Math.min(vw / floor.width, vh / floor.height);
+    const rotated = rotation % 180 !== 0;
+    const mapWidth = rotated ? floor.height : floor.width;
+    const mapHeight = rotated ? floor.width : floor.height;
+    const base = Math.min(vw / mapWidth, vh / mapHeight);
     const targetScale = Math.min(vw / boxW, vh / boxH);
     const targetZoom = clamp(targetScale / base, MIN_ZOOM, 3.5);
     const eff = base * targetZoom;
@@ -196,13 +217,7 @@ export default function RouteMapCard({
     const centerY = (minY + maxY) / 2;
 
     commitView(
-      clampTransform(
-        targetZoom,
-        vw / 2 - centerX * eff,
-        vh / 2 - centerY * eff,
-        vw,
-        vh,
-      ),
+      clampTransform(targetZoom, -centerX * eff, -centerY * eff, vw, vh),
     );
   }, [
     clampTransform,
@@ -213,6 +228,7 @@ export default function RouteMapCard({
     highlightNodeId,
     resetView,
     result,
+    rotation,
   ]);
 
   useEffect(() => {
@@ -223,7 +239,9 @@ export default function RouteMapCard({
       const vw = el.clientWidth;
       const vh = el.clientHeight;
       setViewport((prev) =>
-        prev.width === vw && prev.height === vh ? prev : { width: vw, height: vh },
+        prev.width === vw && prev.height === vh
+          ? prev
+          : { width: vw, height: vh },
       );
       if (vw > 0 && vh > 0) {
         const cur = viewRef.current;
@@ -348,7 +366,10 @@ export default function RouteMapCard({
       const prevPinch = gestureRef.current.lastPinch;
 
       if (prevPinch && prevPinch.dist > 5 && dist > 5) {
-        const base = Math.min(pt.width / floor.width, pt.height / floor.height);
+        const rotated = rotation % 180 !== 0;
+        const mapWidth = rotated ? floor.height : floor.width;
+        const mapHeight = rotated ? floor.width : floor.height;
+        const base = Math.min(pt.width / mapWidth, pt.height / mapHeight);
         const cur = viewRef.current;
         const s0 = base * cur.zoom;
         const nextZoom = clamp(
@@ -358,10 +379,10 @@ export default function RouteMapCard({
         );
         const s1 = base * nextZoom;
 
-        const mapX = (prevPinch.mid.x - cur.tx) / s0;
-        const mapY = (prevPinch.mid.y - cur.ty) / s0;
-        const nextTx = mid.x - mapX * s1;
-        const nextTy = mid.y - mapY * s1;
+        const mapX = (prevPinch.mid.x - pt.width / 2 - cur.tx) / s0;
+        const mapY = (prevPinch.mid.y - pt.height / 2 - cur.ty) / s0;
+        const nextTx = mid.x - pt.width / 2 - mapX * s1;
+        const nextTy = mid.y - pt.height / 2 - mapY * s1;
 
         commitView(
           clampTransform(nextZoom, nextTx, nextTy, pt.width, pt.height),
@@ -414,7 +435,13 @@ export default function RouteMapCard({
         gestureRef.current.lastTapPos = null;
         gestureRef.current.lastTouchDoubleTapAt = now;
         if (viewRef.current.zoom < 2.2) {
-          zoomAroundPoint(2.5 / viewRef.current.zoom, pt.x, pt.y, pt.width, pt.height);
+          zoomAroundPoint(
+            2.5 / viewRef.current.zoom,
+            pt.x,
+            pt.y,
+            pt.width,
+            pt.height,
+          );
         } else {
           resetView(pt.width, pt.height);
         }
@@ -433,7 +460,13 @@ export default function RouteMapCard({
     const cy = e.clientY - rect.top;
 
     if (viewRef.current.zoom < 2.2) {
-      zoomAroundPoint(2.5 / viewRef.current.zoom, cx, cy, rect.width, rect.height);
+      zoomAroundPoint(
+        2.5 / viewRef.current.zoom,
+        cx,
+        cy,
+        rect.width,
+        rect.height,
+      );
     } else {
       resetView(rect.width, rect.height);
     }
@@ -441,11 +474,11 @@ export default function RouteMapCard({
 
   const baseScale = useMemo(() => {
     if (viewport.width <= 0 || viewport.height <= 0) return 0;
-    return Math.min(
-      viewport.width / floor.width,
-      viewport.height / floor.height,
-    );
-  }, [floor.height, floor.width, viewport.height, viewport.width]);
+    const rotated = rotation % 180 !== 0;
+    const mapWidth = rotated ? floor.height : floor.width;
+    const mapHeight = rotated ? floor.width : floor.height;
+    return Math.min(viewport.width / mapWidth, viewport.height / mapHeight);
+  }, [floor.height, floor.width, rotation, viewport.height, viewport.width]);
 
   const effectiveScale = baseScale * view.zoom;
   const markerScale = 1 / Math.pow(view.zoom, 0.55);
@@ -637,77 +670,34 @@ export default function RouteMapCard({
   return (
     <Card className={cn("w-full", className)}>
       <CardHeader className="gap-2">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <CardTitle className="text-lg">{floor.title} Map</CardTitle>
-            {badges?.map((badge) => (
-              <Badge key={badge.label} variant={badge.variant ?? "default"}>
-                {badge.label}
-              </Badge>
+        <div className="flex flex-wrap items-center gap-2">
+          <CardTitle className="text-lg">{floor.title} Map</CardTitle>
+          {badges?.map((badge) => (
+            <Badge key={badge.label} variant={badge.variant ?? "default"}>
+              {badge.label}
+            </Badge>
+          ))}
+        </div>
+        {floorTabs && floorTabs.length > 0 ? (
+          <div className="flex flex-wrap gap-1.5">
+            {floorTabs.map((tab) => (
+              <Button
+                key={tab.key}
+                type="button"
+                size="sm"
+                variant={tab.active ? "default" : "outline"}
+                onClick={tab.onClick}
+              >
+                {tab.label}
+              </Button>
             ))}
           </div>
-          {floorTabs && floorTabs.length > 0 ? (
-            <div className="flex flex-wrap gap-1.5">
-              {floorTabs.map((tab) => (
-                <Button
-                  key={tab.key}
-                  type="button"
-                  size="sm"
-                  variant={tab.active ? "default" : "outline"}
-                  onClick={tab.onClick}
-                >
-                  {tab.label}
-                </Button>
-              ))}
-            </div>
-          ) : null}
-        </div>
-        {subtitle ? <CardDescription>{subtitle}</CardDescription> : null}
+        ) : null}
       </CardHeader>
 
       <CardContent className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <Badge variant="outline">Pinch or Scroll to Zoom</Badge>
-            <Badge variant="secondary">{zoomPercent}%</Badge>
-          </div>
           <div className="flex items-center gap-1.5">
-            <Button
-              type="button"
-              size="icon-sm"
-              variant="outline"
-              aria-label="Zoom out"
-              disabled={view.zoom <= MIN_ZOOM + 0.01}
-              onClick={() =>
-                zoomAroundPoint(
-                  1 / ZOOM_STEP,
-                  viewport.width / 2,
-                  viewport.height / 2,
-                  viewport.width,
-                  viewport.height,
-                )
-              }
-            >
-              <Minus />
-            </Button>
-            <Button
-              type="button"
-              size="icon-sm"
-              variant="outline"
-              aria-label="Zoom in"
-              disabled={view.zoom >= MAX_ZOOM - 0.01}
-              onClick={() =>
-                zoomAroundPoint(
-                  ZOOM_STEP,
-                  viewport.width / 2,
-                  viewport.height / 2,
-                  viewport.width,
-                  viewport.height,
-                )
-              }
-            >
-              <Plus />
-            </Button>
             {canFocus ? (
               <Button
                 type="button"
@@ -723,8 +713,35 @@ export default function RouteMapCard({
               type="button"
               size="sm"
               variant="outline"
-              disabled={view.zoom <= MIN_ZOOM + 0.01}
-              onClick={() => resetView()}
+              aria-label="Rotate map clockwise"
+              onClick={() => {
+                const angle = (rotation + 90) % 360;
+                setRotation(angle);
+                commitView(
+                  clampTransform(
+                    view.zoom,
+                    view.tx,
+                    view.ty,
+                    viewport.width,
+                    viewport.height,
+                    angle,
+                  ),
+                );
+              }}
+            >
+              <RotateCw />
+              Rotate
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={
+                view.zoom <= MIN_ZOOM + 0.01 && view.tx === 0 && view.ty === 0
+              }
+              onClick={() => {
+                resetView();
+              }}
             >
               <RotateCcw />
               Reset
@@ -755,8 +772,10 @@ export default function RouteMapCard({
               style={{
                 width: floor.width,
                 height: floor.height,
-                transformOrigin: "0 0",
-                transform: `translate3d(${view.tx}px, ${view.ty}px, 0) scale(${effectiveScale})`,
+                left: viewport.width / 2 + view.tx - floor.width / 2,
+                top: viewport.height / 2 + view.ty - floor.height / 2,
+                transformOrigin: "center",
+                transform: `rotate(${rotation}deg) scale(${effectiveScale})`,
               }}
               className="absolute top-0 left-0"
             >
@@ -776,6 +795,11 @@ export default function RouteMapCard({
               </svg>
             </div>
           )}
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Badge variant="outline">Pinch or Scroll to Zoom</Badge>
+          <Badge variant="secondary">{zoomPercent}%</Badge>
         </div>
       </CardContent>
     </Card>
