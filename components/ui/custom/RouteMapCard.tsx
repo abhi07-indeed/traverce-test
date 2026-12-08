@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Focus, Minus, Plus, RotateCcw, RotateCw } from "lucide-react";
+import { Focus, RotateCcw, RotateCw, Scan } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -11,7 +11,6 @@ import { cn } from "@/lib/utils";
 
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 6;
-const ZOOM_STEP = 1.4;
 
 type ViewState = {
   zoom: number;
@@ -143,6 +142,21 @@ export default function RouteMapCard({
     },
     [clampTransform, commitView, viewport.height, viewport.width],
   );
+
+  const rotateMap = (delta: number) => {
+    const angle = (rotation + delta + 360) % 360;
+    setRotation(angle);
+    commitView(
+      clampTransform(
+        view.zoom,
+        view.tx,
+        view.ty,
+        viewport.width,
+        viewport.height,
+        angle,
+      ),
+    );
+  };
 
   const zoomAroundPoint = useCallback(
     (factor: number, cx: number, cy: number, vw: number, vh: number) => {
@@ -696,57 +710,53 @@ export default function RouteMapCard({
       </CardHeader>
 
       <CardContent className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5">
-            {canFocus ? (
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={fitRoute}
-              >
-                <Focus />
-                Focus
-              </Button>
-            ) : null}
+        <div className="flex items-center gap-1.5">
+          {canFocus ? (
             <Button
               type="button"
               size="sm"
               variant="outline"
-              aria-label="Rotate map clockwise"
-              onClick={() => {
-                const angle = (rotation + 90) % 360;
-                setRotation(angle);
-                commitView(
-                  clampTransform(
-                    view.zoom,
-                    view.tx,
-                    view.ty,
-                    viewport.width,
-                    viewport.height,
-                    angle,
-                  ),
-                );
-              }}
+              onClick={fitRoute}
             >
-              <RotateCw />
-              Rotate
+              <Focus />
+              Focus
             </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              disabled={
-                view.zoom <= MIN_ZOOM + 0.01 && view.tx === 0 && view.ty === 0
-              }
-              onClick={() => {
-                resetView();
-              }}
-            >
-              <RotateCcw />
-              Reset
-            </Button>
-          </div>
+          ) : null}
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={
+              view.zoom <= MIN_ZOOM + 0.01 && view.tx === 0 && view.ty === 0
+            }
+            onClick={() => {
+              resetView();
+            }}
+          >
+            <Scan />
+            Reset
+          </Button>
+
+          <Button
+            type="button"
+            size="icon-sm"
+            variant="outline"
+            aria-label="Rotate map counterclockwise"
+            title="Rotate counterclockwise"
+            onClick={() => rotateMap(-90)}
+          >
+            <RotateCcw />
+          </Button>
+          <Button
+            type="button"
+            size="icon-sm"
+            variant="outline"
+            aria-label="Rotate map clockwise"
+            title="Rotate clockwise"
+            onClick={() => rotateMap(90)}
+          >
+            <RotateCw />
+          </Button>
         </div>
 
         <div
