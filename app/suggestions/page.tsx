@@ -1,6 +1,6 @@
 import { auth } from "@/auth";
 import { retrieveSuggestions, retrieveUserVotes } from "../db/actions";
-import SuggestionCard from "@/components/ui/custom/SuggestionCard";
+import SuggestionList from "@/components/ui/custom/SuggestionList";
 
 export default async function Suggestions() {
   const [session, { data, error }] = await Promise.all([
@@ -17,16 +17,11 @@ export default async function Suggestions() {
 
   return (
     <div className="flex flex-col gap-3 w-full max-w-2xl mx-auto">
-      <div className="flex flex-col gap-3">
-        {data!.map((suggestion) => (
-          <SuggestionCard
-            key={suggestion.id}
-            suggestion={suggestion}
-            userVote={userVotes[suggestion.id] ?? 0}
-            isAuthenticated={Boolean(userId)}
-          />
-        ))}
-      </div>
+      <SuggestionList
+        suggestions={data!}
+        userVotes={userVotes}
+        isAuthenticated={Boolean(userId)}
+      />
       <div className="mb-14"></div>
     </div>
   );
