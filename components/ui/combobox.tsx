@@ -55,13 +55,16 @@ function ComboboxInput({
   disabled = false,
   showTrigger = true,
   showClear = false,
+  anchor,
   ...props
 }: ComboboxPrimitive.Input.Props & {
   showTrigger?: boolean;
   showClear?: boolean;
+  anchor?: React.RefObject<HTMLDivElement | null>;
 }) {
   return (
     <InputGroup
+      ref={anchor}
       className={cn(
         "w-auto border-2 border-border shadow-sm rounded-none bg-input focus-within:ring-0 focus-within:ring-offset-0 focus-within:outline-none",
         className,
@@ -303,6 +306,7 @@ export {
   ComboboxSeparator,
   ComboboxChips,
   ComboboxChip,
+  ComboboxClear,
   ComboboxChipsInput,
   ComboboxTrigger,
   ComboboxValue,

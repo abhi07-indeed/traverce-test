@@ -14,6 +14,7 @@ import {
   ComboboxLabel,
   ComboboxList,
   ComboboxSeparator,
+  useComboboxAnchor,
 } from "@/components/ui/combobox";
 import { PLACE_GROUPS } from "@/lib/maps/floors";
 import { cn } from "@/lib/utils";
@@ -120,6 +121,8 @@ export default function ComboBox({
         ? (optionByValue.get(value) ?? null)
         : null;
 
+  const anchor = useComboboxAnchor();
+
   return (
     <div className={cn("flex flex-col gap-2 w-full items-center", className)}>
       <Combobox
@@ -135,6 +138,7 @@ export default function ComboBox({
         }}
       >
         <ComboboxInput
+          anchor={anchor}
           aria-label={ariaLabel}
           placeholder={placeholder}
           showClear={true}
@@ -142,7 +146,7 @@ export default function ComboBox({
         >
           {icon ? <InputGroupAddon>{icon}</InputGroupAddon> : null}
         </ComboboxInput>
-        <ComboboxContent className={"p-2"}>
+        <ComboboxContent className="p-2 min-w-(--anchor-width)" anchor={anchor}>
           <ComboboxEmpty>{emptyText}</ComboboxEmpty>
           <ComboboxList>
             {(group, index) => (
@@ -150,7 +154,11 @@ export default function ComboBox({
                 <ComboboxLabel>{group.value}</ComboboxLabel>
                 <ComboboxCollection>
                   {(item) => (
-                    <ComboboxItem key={item.value} value={item} className={"py-2"}>
+                    <ComboboxItem
+                      key={item.value}
+                      value={item}
+                      className={"py-2"}
+                    >
                       {item.label}
                     </ComboboxItem>
                   )}

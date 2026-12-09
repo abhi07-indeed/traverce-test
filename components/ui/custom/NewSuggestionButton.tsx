@@ -51,18 +51,19 @@ export default function NewSuggestionButton() {
       <SheetContent
         showCloseButton
         side="bottom"
-        className="bg-amber-50 dark:bg-[#121d21]"
+        className="gap-3 bg-amber-50 dark:bg-[#121d21]"
       >
-        <SheetHeader>
-          <SheetTitle className={"text-center font-medium"}>
-            Create a Suggestion
+        <SheetHeader className="pb-0">
+          <SheetTitle className="text-center font-sans">
+            New Suggestion
           </SheetTitle>
-          <SheetDescription>
-            Submit a new suggestion. Suggestions are first approved by mods
-            before becoming public.
+          <SheetDescription className="text-center">
+            Submit a new suggestion. Suggestions are first approved by
+            moderators before becoming public.
           </SheetDescription>
         </SheetHeader>
         <ProfileForm setOpen={setOpen} />
+        <div className="mb-4"/>
       </SheetContent>
     </Sheet>
   );
@@ -90,19 +91,20 @@ function ProfileForm({
   }
 
   return (
-    <form className="grid items-start gap-6 px-4 mb-10" action={handleSubmit}>
-      <div className="flex flex-col gap-3 w-full">
-        <Label className="font-light">Description</Label>
+    <form className="grid items-start gap-4 px-4" action={handleSubmit}>
+      <div className="flex w-full flex-col gap-2">
+        <Label htmlFor="textarea" className="font-sans">
+          Description
+        </Label>
         <Textarea
           id="textarea"
           name="description"
           placeholder="Enter your description here"
           maxLength={1024}
-          className=""
           required
           minLength={20}
         />
-        <Label>Tags</Label>
+        <Label className="font-sans">Tags</Label>
         <TagsSelector name="tags" />
         {errorMessage && (
           <p className="text-sm text-destructive">{errorMessage}</p>

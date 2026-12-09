@@ -1,7 +1,5 @@
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
-
 import {
   Item,
   ItemMedia,
@@ -40,47 +38,46 @@ export default function SuggestionCard({
   const cleanDate = new Date(suggestion.created_at).toDateString();
 
   return (
-    <Card className="p-0">
-      <Item variant={"outline"}>
-        <ItemHeader className="justify-start">
-          <ItemMedia>
-            <Avatar>
-              <AvatarImage src={suggestion.user_profile} />
-              <AvatarFallback>U</AvatarFallback>
-            </Avatar>
-          </ItemMedia>
-          <div className="justify-start">
-            <p className="font-bold">{suggestion.username}</p>
-            <p className="font-light">{cleanDate}</p>
-          </div>
-        </ItemHeader>
+    <Item
+      variant="outline"
+      className="flex-col items-stretch gap-3 bg-card px-4 py-4 shadow-md"
+    >
+      <ItemHeader className="justify-start">
+        <ItemMedia>
+          <Avatar>
+            <AvatarImage src={suggestion.user_profile} />
+            <AvatarFallback>U</AvatarFallback>
+          </Avatar>
+        </ItemMedia>
+        <div className="justify-start">
+          <p className="font-bold">{suggestion.username}</p>
+          <p className="font-light">{cleanDate}</p>
+        </div>
+      </ItemHeader>
 
-        <ItemContent className="text-justify wrap-anywhere">
-          {suggestion.description}
-        </ItemContent>
+      <ItemContent className="min-w-0 text-left wrap-anywhere">
+        {suggestion.description}
+      </ItemContent>
 
-        <ItemActions>
-          <SuggestionVoteButtons
-            suggestionId={suggestion.id}
-            initialUpvotes={suggestion.upvotes}
-            initialDownvotes={suggestion.downvotes}
-            initialUserVote={userVote}
-            isAuthenticated={isAuthenticated}
-          />
-        </ItemActions>
+      <ItemActions className="justify-start">
+        <SuggestionVoteButtons
+          suggestionId={suggestion.id}
+          initialUpvotes={suggestion.upvotes}
+          initialDownvotes={suggestion.downvotes}
+          initialUserVote={userVote}
+          isAuthenticated={isAuthenticated}
+        />
+      </ItemActions>
 
-        <ItemSeparator className={"mb-0"} />
-        <ItemFooter className="flex flex-row justify-start">
-          {suggestion.tags.map((tag) => {
-            return (
-              <Badge key={tag} className="font-light">
-                <SuggestionTagIcon tag={tag} />
-                {tag}
-              </Badge>
-            );
-          })}
-        </ItemFooter>
-      </Item>
-    </Card>
+      <ItemSeparator className="my-0" />
+      <ItemFooter className="flex-wrap justify-start gap-2">
+        {suggestion.tags.map((tag) => (
+          <Badge key={tag} className="font-light">
+            <SuggestionTagIcon tag={tag} />
+            {tag}
+          </Badge>
+        ))}
+      </ItemFooter>
+    </Item>
   );
 }
