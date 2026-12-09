@@ -12,6 +12,7 @@ import {
   ItemFooter,
 } from "@/components/ui/item";
 import SuggestionVoteButtons from "@/components/ui/custom/SuggestionVoteButtons";
+import SuggestionTagIcon from "@/components/ui/custom/SuggestionTagIcon";
 import type { UserVoteState } from "@/app/db/actions";
 
 export type Suggestion = {
@@ -54,7 +55,7 @@ export default function SuggestionCard({
           </div>
         </ItemHeader>
 
-        <ItemContent className="min-w-0 text-left wrap-anywhere">
+        <ItemContent className="text-justify wrap-anywhere">
           {suggestion.description}
         </ItemContent>
 
@@ -69,12 +70,12 @@ export default function SuggestionCard({
         </ItemActions>
 
         <ItemSeparator className={"mb-0"} />
-        <ItemFooter className="justify-start">
+        <ItemFooter className="flex flex-row justify-start">
           {suggestion.tags.map((tag) => {
             return (
               <Badge key={tag} className="font-light">
-                {" "}
-                {tag}{" "}
+                <SuggestionTagIcon tag={tag} />
+                {tag}
               </Badge>
             );
           })}

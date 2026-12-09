@@ -49,11 +49,7 @@ export default async function AppDrawer() {
       <SheetTrigger render={<Button size={"icon"} />}>
         <MenuIcon />
       </SheetTrigger>
-      <SheetContent
-        showCloseButton={false}
-        side="left"
-        // className="bg-amber-50 dark:bg-[#121d21]"
-      >
+      <SheetContent showCloseButton={false} side="left">
         <SheetHeader className="items-center gap-4">
           <Image
             src="/traverce_logo.png"
@@ -64,7 +60,7 @@ export default async function AppDrawer() {
           <Separator></Separator>
         </SheetHeader>
 
-        <div className="px-4 gap-2 flex flex-col">
+        <div className="px-4 gap-4 flex flex-col">
           {itemTiles.map((item) => {
             return (
               <ItemTile

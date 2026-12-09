@@ -31,6 +31,7 @@ import React from "react";
 import { Label } from "../label";
 import { createSuggestion } from "@/app/suggestions/actions";
 import { Plus } from "lucide-react";
+import SuggestionTagIcon from "@/components/ui/custom/SuggestionTagIcon";
 
 const tags = ["Faculty", "Cabin", "Time", "Office", "General"] as const;
 
@@ -41,9 +42,7 @@ export default function NewSuggestionButton() {
     <Sheet modal open={open} onOpenChange={setOpen}>
       <SheetTrigger
         render={
-          <Button
-            className="fixed inset-x-0 bottom-6 z-50 mx-auto w-fit"
-          >
+          <Button className="fixed inset-x-0 bottom-6 z-50 mx-auto w-fit">
             <Plus aria-hidden="true" />
             New Suggestion
           </Button>
@@ -55,7 +54,9 @@ export default function NewSuggestionButton() {
         className="bg-amber-50 dark:bg-[#121d21]"
       >
         <SheetHeader>
-          <SheetTitle className={"text-center"}>Create a Suggestion</SheetTitle>
+          <SheetTitle className={"text-center font-medium"}>
+            Create a Suggestion
+          </SheetTitle>
           <SheetDescription>
             Submit a new suggestion. Suggestions are first approved by mods
             before becoming public.
@@ -91,13 +92,13 @@ function ProfileForm({
   return (
     <form className="grid items-start gap-6 px-4 mb-10" action={handleSubmit}>
       <div className="flex flex-col gap-3 w-full">
-        <Label>Description</Label>
+        <Label className="font-light">Description</Label>
         <Textarea
           id="textarea"
           name="description"
           placeholder="Enter your description here"
           maxLength={1024}
-          className="border-border bg-white text-black dark:bg-[#1a282d] dark:text-foreground"
+          className=""
           required
           minLength={20}
         />
@@ -126,26 +127,27 @@ function TagsSelector({ name }: { name: string }) {
       name={name}
       required
     >
-      <ComboboxChips ref={anchor} className="w-full">
+      <ComboboxChips ref={anchor}>
         <ComboboxValue>
           {(values) => (
-            <React.Fragment>
+            <>
               {values.map((value: string) => (
-                <ComboboxChip key={value}>{value}</ComboboxChip>
+                <ComboboxChip key={value}>
+                  <SuggestionTagIcon tag={value} />
+                  {value}
+                </ComboboxChip>
               ))}
               <ComboboxChipsInput />
-            </React.Fragment>
+            </>
           )}
         </ComboboxValue>
       </ComboboxChips>
-      <ComboboxContent
-        anchor={anchor}
-        className="bg-amber-50 dark:bg-[#121d21]"
-      >
+      <ComboboxContent anchor={anchor}>
         <ComboboxEmpty>No items found.</ComboboxEmpty>
         <ComboboxList>
           {(item) => (
             <ComboboxItem key={item} value={item}>
+              <SuggestionTagIcon tag={item} />
               {item}
             </ComboboxItem>
           )}

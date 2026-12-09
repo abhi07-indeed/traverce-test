@@ -4,7 +4,6 @@ import { useState } from "react";
 import SuggestionCard, {
   type Suggestion,
 } from "@/components/ui/custom/SuggestionCard";
-import { Input } from "@/components/ui/input";
 import {
   Combobox,
   ComboboxChip,
@@ -19,6 +18,7 @@ import {
 import type { UserVoteState } from "@/app/db/actions";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../input-group";
 import { SearchIcon } from "lucide-react";
+import SuggestionTagIcon from "@/components/ui/custom/SuggestionTagIcon";
 
 export default function SuggestionList({
   suggestions,
@@ -44,22 +44,12 @@ export default function SuggestionList({
 
   return (
     <>
-      {/* <Input
-        type="search"
-        value={query}
-        onChange={(event) => setQuery(event.target.value)}
-        placeholder="Search suggestions"
-        aria-label="Search suggestions"
-        className="h-15"
-      /> */}
-
       <InputGroup className="h-15">
         <InputGroupInput
           type="search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Search suggestions"
-          aria-label="Search suggestions"
           className="h-15"
         />
         <InputGroupAddon>
@@ -73,12 +63,15 @@ export default function SuggestionList({
         value={selectedTags}
         onValueChange={setSelectedTags}
       >
-        <ComboboxChips className="w-full">
+        <ComboboxChips>
           <ComboboxValue>
             {(values) => (
               <>
                 {values.map((tag: string) => (
-                  <ComboboxChip key={tag}>{tag}</ComboboxChip>
+                  <ComboboxChip key={tag}>
+                    <SuggestionTagIcon tag={tag} />
+                    {tag}
+                  </ComboboxChip>
                 ))}
                 <ComboboxChipsInput placeholder="Filter by tags" />
               </>
@@ -90,6 +83,7 @@ export default function SuggestionList({
           <ComboboxList>
             {(tag) => (
               <ComboboxItem key={tag} value={tag}>
+                <SuggestionTagIcon tag={tag} />
                 {tag}
               </ComboboxItem>
             )}
