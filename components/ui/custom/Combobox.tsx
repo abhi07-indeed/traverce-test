@@ -138,7 +138,7 @@ export default function ComboBox({
         >
           {icon ? <InputGroupAddon>{icon}</InputGroupAddon> : null}
         </ComboboxInput>
-        <ComboboxContent className={"bg-secondary-foreground"}>
+        <ComboboxContent className={""}>
           <ComboboxEmpty>{emptyText}</ComboboxEmpty>
           <ComboboxList>
             {(group, index) => (

@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import SuggestionCard, { type Suggestion } from "@/components/ui/custom/SuggestionCard";
+import SuggestionCard, {
+  type Suggestion,
+} from "@/components/ui/custom/SuggestionCard";
 import { Input } from "@/components/ui/input";
 import {
   Combobox,
@@ -15,6 +17,8 @@ import {
   ComboboxValue,
 } from "@/components/ui/combobox";
 import type { UserVoteState } from "@/app/db/actions";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "../input-group";
+import { SearchIcon } from "lucide-react";
 
 export default function SuggestionList({
   suggestions,
@@ -33,19 +37,36 @@ export default function SuggestionList({
     const searchText = `${suggestion.description} ${suggestion.username} ${suggestion.tags.join(" ")}`;
     return (
       searchText.toLowerCase().includes(search) &&
-      (!selectedTags.length || selectedTags.some((tag) => suggestion.tags.includes(tag)))
+      (!selectedTags.length ||
+        selectedTags.some((tag) => suggestion.tags.includes(tag)))
     );
   });
 
   return (
     <>
-      <Input
+      {/* <Input
         type="search"
         value={query}
         onChange={(event) => setQuery(event.target.value)}
         placeholder="Search suggestions"
         aria-label="Search suggestions"
-      />
+        className="h-15"
+      /> */}
+
+      <InputGroup className="h-15">
+        <InputGroupInput
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Search suggestions"
+          aria-label="Search suggestions"
+          className="h-15"
+        />
+        <InputGroupAddon>
+          <SearchIcon />
+        </InputGroupAddon>
+      </InputGroup>
+
       <Combobox
         multiple
         items={tags}
@@ -56,7 +77,9 @@ export default function SuggestionList({
           <ComboboxValue>
             {(values) => (
               <>
-                {values.map((tag: string) => <ComboboxChip key={tag}>{tag}</ComboboxChip>)}
+                {values.map((tag: string) => (
+                  <ComboboxChip key={tag}>{tag}</ComboboxChip>
+                ))}
                 <ComboboxChipsInput placeholder="Filter by tags" />
               </>
             )}
@@ -65,19 +88,27 @@ export default function SuggestionList({
         <ComboboxContent>
           <ComboboxEmpty>No tags found.</ComboboxEmpty>
           <ComboboxList>
-            {(tag) => <ComboboxItem key={tag} value={tag}>{tag}</ComboboxItem>}
+            {(tag) => (
+              <ComboboxItem key={tag} value={tag}>
+                {tag}
+              </ComboboxItem>
+            )}
           </ComboboxList>
         </ComboboxContent>
       </Combobox>
       <div className="flex flex-col gap-3">
-        {filteredSuggestions.length ? filteredSuggestions.map((suggestion) => (
-          <SuggestionCard
-            key={suggestion.id}
-            suggestion={suggestion}
-            userVote={userVotes[suggestion.id] ?? 0}
-            isAuthenticated={isAuthenticated}
-          />
-        )) : <p>No suggestions match your search and filters.</p>}
+        {filteredSuggestions.length ? (
+          filteredSuggestions.map((suggestion) => (
+            <SuggestionCard
+              key={suggestion.id}
+              suggestion={suggestion}
+              userVote={userVotes[suggestion.id] ?? 0}
+              isAuthenticated={isAuthenticated}
+            />
+          ))
+        ) : (
+          <p>No suggestions match your search and filters</p>
+        )}
       </div>
     </>
   );
