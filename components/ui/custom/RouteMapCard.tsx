@@ -1,7 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Focus, RotateCcw, RotateCw, Scan } from "lucide-react";
+import {
+  Focus,
+  LocateFixed,
+  Navigation,
+  RotateCcw,
+  RotateCw,
+  Scan,
+} from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -541,15 +548,15 @@ export default function RouteMapCard({
             points={pathPoints}
             fill="none"
             stroke="#000000"
-            strokeWidth={18}
+            strokeWidth={22}
             strokeLinecap="round"
             strokeLinejoin="round"
           />
           <polyline
             points={pathPoints}
             fill="none"
-            stroke="#e63946"
-            strokeWidth={10}
+            stroke="#FFFF00"
+            strokeWidth={14}
             strokeLinecap="round"
             strokeLinejoin="round"
           />
@@ -563,23 +570,23 @@ export default function RouteMapCard({
                 transform={`translate(${node.x}, ${node.y}) scale(${markerScale})`}
               >
                 <title>{node.label}</title>
-                <circle cx={4} cy={4} r={28} fill="#000000" />
                 <circle
                   cx={0}
                   cy={0}
-                  r={28}
-                  fill="#ffdc58"
-                  stroke="#000000"
-                  strokeWidth={5}
+                  r={26}
+                  fill="#ffffff"
+                  stroke="#111827"
+                  strokeWidth={4}
                 />
                 <text
                   x={0}
                   y={1}
+                  transform={`rotate(${-rotation})`}
                   textAnchor="middle"
                   dominantBaseline="central"
-                  fill="#000000"
-                  fontSize={24}
-                  fontWeight={800}
+                  fill="#111827"
+                  fontSize={32}
+                  fontWeight={700}
                 >
                   {idx + 1}
                 </text>
@@ -591,27 +598,25 @@ export default function RouteMapCard({
             <g
               transform={`translate(${startNode.x}, ${startNode.y}) scale(${markerScale})`}
             >
-              <title>{startNode.label}</title>
-              <circle cx={5} cy={5} r={38} fill="#000000" />
+              <title>{startMarkerLabel === "S" ? startNode.label : `${startMarkerLabel} · ${startNode.label}`}</title>
               <circle
                 cx={0}
                 cy={0}
-                r={38}
-                fill="#22c55e"
-                stroke="#000000"
-                strokeWidth={6}
+                r={30}
+                fill="#16a34a"
+                stroke="#111827"
+                strokeWidth={8}
               />
-              <text
-                x={0}
-                y={1}
-                textAnchor="middle"
-                dominantBaseline="central"
-                fill="#000000"
-                fontSize={startMarkerLabel.length > 2 ? 18 : 30}
-                fontWeight={900}
-              >
-                {startMarkerLabel}
-              </text>
+              <g transform={`rotate(${-rotation})`}>
+                <Navigation
+                  x={-13}
+                  y={-13}
+                  width={26}
+                  height={26}
+                  color="#ffffff"
+                  strokeWidth={2.25}
+                />
+              </g>
             </g>
           )}
 
@@ -619,27 +624,25 @@ export default function RouteMapCard({
             <g
               transform={`translate(${endNode.x}, ${endNode.y}) scale(${markerScale})`}
             >
-              <title>{endNode.label}</title>
-              <circle cx={5} cy={5} r={40} fill="#000000" />
+              <title>{endMarkerLabel === "D" ? endNode.label : `${endMarkerLabel} · ${endNode.label}`}</title>
               <circle
                 cx={0}
                 cy={0}
-                r={40}
-                fill="#e63946"
-                stroke="#000000"
-                strokeWidth={6}
+                r={32}
+                fill="#dc2626"
+                stroke="#111827"
+                strokeWidth={8}
               />
-              <text
-                x={0}
-                y={1}
-                textAnchor="middle"
-                dominantBaseline="central"
-                fill="#ffffff"
-                fontSize={endMarkerLabel.length > 2 ? 18 : 32}
-                fontWeight={900}
-              >
-                {endMarkerLabel}
-              </text>
+              <g transform={`rotate(${-rotation})`}>
+                <LocateFixed
+                  x={-13}
+                  y={-13}
+                  width={26}
+                  height={26}
+                  color="#ffffff"
+                  strokeWidth={2.25}
+                />
+              </g>
             </g>
           )}
         </>
@@ -650,29 +653,29 @@ export default function RouteMapCard({
           transform={`translate(${soloNode.x}, ${soloNode.y}) scale(${markerScale})`}
         >
           <title>{soloNode.label}</title>
-          <circle cx={5} cy={5} r={42} fill="#000000" />
           <circle
             cx={0}
             cy={0}
-            r={42}
+            r={30}
             fill={
               highlightKind === "start"
-                ? "#22c55e"
+                ? "#16a34a"
                 : highlightKind === "same"
-                  ? "#ffdc58"
-                  : "#e63946"
+                  ? "#facc15"
+                  : "#dc2626"
             }
-            stroke="#000000"
-            strokeWidth={6}
+            stroke="#ffffff"
+            strokeWidth={2}
           />
           <text
             x={0}
             y={1}
+            transform={`rotate(${-rotation})`}
             textAnchor="middle"
             dominantBaseline="central"
-            fill={highlightKind === "destination" ? "#ffffff" : "#000000"}
-            fontSize={32}
-            fontWeight={900}
+            fill={highlightKind === "same" ? "#1f2937" : "#ffffff"}
+            fontSize={24}
+            fontWeight={800}
           >
             {highlightKind === "start"
               ? "S"
