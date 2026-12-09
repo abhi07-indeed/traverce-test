@@ -6,6 +6,7 @@ import { Focus, RotateCcw, RotateCw, Scan } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { FloorData, FloorKey, Graph, PathResult } from "@/lib/maps/types";
 import { cn } from "@/lib/utils";
 
@@ -522,6 +523,7 @@ export default function RouteMapCard({
 
   const zoomPercent = Math.round(view.zoom * 100);
   const canFocus = Boolean(result?.path?.length || highlightNodeId);
+  const activeFloorTab = floorTabs?.find((tab) => tab.active) ?? floorTabs?.[0];
 
   const svgOverlay = (
     <svg
@@ -683,36 +685,10 @@ export default function RouteMapCard({
     </svg>
   );
 
-  return (
-    <Card className={cn("w-full", className)}>
-      <CardHeader className="gap-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <CardTitle className="text-lg">{floor.title} Map</CardTitle>
-          {badges?.map((badge) => (
-            <Badge key={badge.label} variant={badge.variant ?? "default"}>
-              {badge.label}
-            </Badge>
-          ))}
-        </div>
-        {floorTabs && floorTabs.length > 0 ? (
-          <div className="flex flex-wrap gap-1.5">
-            {floorTabs.map((tab) => (
-              <Button
-                key={tab.key}
-                type="button"
-                size="sm"
-                variant={tab.active ? "default" : "outline"}
-                onClick={tab.onClick}
-              >
-                {tab.label}
-              </Button>
-            ))}
-          </div>
-        ) : null}
-      </CardHeader>
-
-      <CardContent className="flex flex-col gap-3">
-        <div className="flex items-center gap-1.5">
+  const mapContent = (
+    <>
+      <div className="flex items-center justify-between">
+        <div className="flex gap-1.5">
           {canFocus ? (
             <Button
               type="button"
@@ -731,14 +707,14 @@ export default function RouteMapCard({
             disabled={
               view.zoom <= MIN_ZOOM + 0.01 && view.tx === 0 && view.ty === 0
             }
-            onClick={() => {
-              resetView();
-            }}
+            onClick={() => resetView()}
           >
             <Scan />
             Reset
           </Button>
+        </div>
 
+        <div className="flex gap-1.5">
           <Button
             type="button"
             size="icon-sm"
@@ -760,60 +736,108 @@ export default function RouteMapCard({
             <RotateCw />
           </Button>
         </div>
+      </div>
 
-        <div
-          ref={viewportRef}
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerUpOrCancel}
-          onPointerCancel={handlePointerUpOrCancel}
-          onDoubleClick={handleDoubleClick}
-          role="application"
-          aria-label={`${floor.title} interactive campus map`}
-          className={cn(
-            "relative w-full h-[52vh] min-h-[340px] max-h-[680px] overflow-hidden border-2 border-border bg-white shadow-sm select-none touch-none",
-            view.zoom > 1
-              ? isDragging
-                ? "cursor-grabbing"
-                : "cursor-grab"
-              : "cursor-zoom-in",
-          )}
-        >
-          {effectiveScale > 0 ? (
-            <div
-              style={{
-                width: floor.width,
-                height: floor.height,
-                left: viewport.width / 2 + view.tx - floor.width / 2,
-                top: viewport.height / 2 + view.ty - floor.height / 2,
-                transformOrigin: "center",
-                transform: `rotate(${rotation}deg) scale(${effectiveScale})`,
-              }}
-              className="absolute top-0 left-0"
+      <div
+        ref={viewportRef}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUpOrCancel}
+        onPointerCancel={handlePointerUpOrCancel}
+        onDoubleClick={handleDoubleClick}
+        role="application"
+        aria-label={`${floor.title} interactive campus map`}
+        className={cn(
+          "relative w-full h-[52vh] min-h-[340px] max-h-[680px] overflow-hidden border-2 border-border bg-white shadow-sm select-none touch-none",
+          view.zoom > 1
+            ? isDragging
+              ? "cursor-grabbing"
+              : "cursor-grab"
+            : "cursor-zoom-in",
+        )}
+      >
+        {effectiveScale > 0 ? (
+          <div
+            style={{
+              width: floor.width,
+              height: floor.height,
+              left: viewport.width / 2 + view.tx - floor.width / 2,
+              top: viewport.height / 2 + view.ty - floor.height / 2,
+              transformOrigin: "center",
+              transform: `rotate(${rotation}deg) scale(${effectiveScale})`,
+            }}
+            className="absolute top-0 left-0"
+          >
+            {svgOverlay}
+          </div>
+        ) : (
+          <div className="flex h-full w-full items-center justify-center">
+            <svg
+              viewBox={`0 0 ${floor.width} ${floor.height}`}
+              className="max-h-full max-w-full"
             >
-              {svgOverlay}
-            </div>
-          ) : (
-            <div className="flex h-full w-full items-center justify-center">
-              <svg
-                viewBox={`0 0 ${floor.width} ${floor.height}`}
-                className="max-h-full max-w-full"
-              >
-                <image
-                  href={imageHref}
-                  width={floor.width}
-                  height={floor.height}
-                />
-              </svg>
-            </div>
-          )}
-        </div>
+              <image
+                href={imageHref}
+                width={floor.width}
+                height={floor.height}
+              />
+            </svg>
+          </div>
+        )}
+      </div>
 
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Badge variant="outline">Pinch or Scroll to Zoom</Badge>
+        <Badge variant="secondary">{zoomPercent}%</Badge>
+      </div>
+    </>
+  );
+
+  const card = (
+    <Card className={cn("w-full", className)}>
+      <CardHeader className="gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <Badge variant="outline">Pinch or Scroll to Zoom</Badge>
-          <Badge variant="secondary">{zoomPercent}%</Badge>
+          <CardTitle className="text-lg">{floor.title} Map</CardTitle>
+          {badges?.map((badge) => (
+            <Badge key={badge.label} variant={badge.variant ?? "default"}>
+              {badge.label}
+            </Badge>
+          ))}
         </div>
-      </CardContent>
+        {floorTabs && floorTabs.length > 0 ? (
+          <TabsList className="w-full max-w-full min-w-0 flex-nowrap justify-start overflow-x-auto overscroll-x-contain">
+            {floorTabs.map((tab) => (
+              <TabsTrigger key={tab.key} value={tab.key}>
+                {tab.label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        ) : null}
+      </CardHeader>
+
+      {floorTabs?.length && activeFloorTab ? (
+        <TabsContent value={activeFloorTab.key}>
+          <CardContent className="flex flex-col gap-3">
+            {mapContent}
+          </CardContent>
+        </TabsContent>
+      ) : (
+        <CardContent className="flex flex-col gap-3">{mapContent}</CardContent>
+      )}
     </Card>
+  );
+
+  return floorTabs?.length && activeFloorTab ? (
+    <Tabs
+      value={activeFloorTab.key}
+      onValueChange={(key) =>
+        floorTabs.find((tab) => tab.key === key)?.onClick()
+      }
+      className="w-full"
+    >
+      {card}
+    </Tabs>
+  ) : (
+    card
   );
 }
