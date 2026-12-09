@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import SuggestionCard, { type Suggestion } from "@/components/ui/custom/SuggestionCard";
-import { Input } from "@/components/ui/input";
+import SuggestionCard, {
+  type Suggestion,
+} from "@/components/ui/custom/SuggestionCard";
 import {
   Combobox,
+  ComboboxClear,
   ComboboxChip,
   ComboboxChips,
   ComboboxChipsInput,
@@ -13,8 +15,13 @@ import {
   ComboboxItem,
   ComboboxList,
   ComboboxValue,
+  useComboboxAnchor,
 } from "@/components/ui/combobox";
 import type { UserVoteState } from "@/app/db/actions";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "../input-group";
+import { SearchIcon, SlidersHorizontal } from "lucide-react";
+import SuggestionTagIcon from "@/components/ui/custom/SuggestionTagIcon";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default function SuggestionList({
   suggestions,
@@ -33,51 +40,83 @@ export default function SuggestionList({
     const searchText = `${suggestion.description} ${suggestion.username} ${suggestion.tags.join(" ")}`;
     return (
       searchText.toLowerCase().includes(search) &&
-      (!selectedTags.length || selectedTags.some((tag) => suggestion.tags.includes(tag)))
+      (!selectedTags.length ||
+        selectedTags.some((tag) => suggestion.tags.includes(tag)))
     );
   });
 
+  const anchor = useComboboxAnchor();
+
   return (
     <>
-      <Input
-        type="search"
-        value={query}
-        onChange={(event) => setQuery(event.target.value)}
-        placeholder="Search suggestions"
-        aria-label="Search suggestions"
-      />
-      <Combobox
-        multiple
-        items={tags}
-        value={selectedTags}
-        onValueChange={setSelectedTags}
-      >
-        <ComboboxChips className="w-full">
-          <ComboboxValue>
-            {(values) => (
-              <>
-                {values.map((tag: string) => <ComboboxChip key={tag}>{tag}</ComboboxChip>)}
-                <ComboboxChipsInput placeholder="Filter by tags" />
-              </>
-            )}
-          </ComboboxValue>
-        </ComboboxChips>
-        <ComboboxContent>
-          <ComboboxEmpty>No tags found.</ComboboxEmpty>
-          <ComboboxList>
-            {(tag) => <ComboboxItem key={tag} value={tag}>{tag}</ComboboxItem>}
-          </ComboboxList>
-        </ComboboxContent>
-      </Combobox>
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-xl">Browse Suggestions</CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-3">
+          <InputGroup className="h-12">
+            <InputGroupInput
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search"
+            />
+            <InputGroupAddon>
+              <SearchIcon />
+            </InputGroupAddon>
+          </InputGroup>
+
+          <Combobox
+            multiple
+            items={tags}
+            value={selectedTags}
+            onValueChange={setSelectedTags}
+          >
+            <ComboboxChips ref={anchor} className="w-full min-w-0">
+              <ComboboxValue>
+                {(values) => (
+                  <>
+                    <SlidersHorizontal aria-hidden="true" className="ml-1 size-4 shrink-0 text-muted-foreground" />
+                    {values.map((tag: string) => (
+                      <ComboboxChip key={tag}>
+                        <SuggestionTagIcon tag={tag} />
+                        {tag}
+                      </ComboboxChip>
+                    ))}
+                    <ComboboxChipsInput placeholder={selectedTags.length == 0 ? "Filter by tags" : undefined} className={"overflow-scroll"} />
+                  </>
+                )}
+              </ComboboxValue>
+              <ComboboxClear />
+            </ComboboxChips>
+            <ComboboxContent anchor={anchor}>
+              <ComboboxEmpty>No tags found.</ComboboxEmpty>
+              <ComboboxList>
+                {(tag) => (
+                  <ComboboxItem key={tag} value={tag}>
+                    <SuggestionTagIcon tag={tag} />
+                    {tag}
+                  </ComboboxItem>
+                )}
+              </ComboboxList>
+            </ComboboxContent>
+          </Combobox>
+        </CardContent>
+      </Card>
+
       <div className="flex flex-col gap-3">
-        {filteredSuggestions.length ? filteredSuggestions.map((suggestion) => (
-          <SuggestionCard
-            key={suggestion.id}
-            suggestion={suggestion}
-            userVote={userVotes[suggestion.id] ?? 0}
-            isAuthenticated={isAuthenticated}
-          />
-        )) : <p>No suggestions match your search and filters.</p>}
+        {filteredSuggestions.length ? (
+          filteredSuggestions.map((suggestion) => (
+            <SuggestionCard
+              key={suggestion.id}
+              suggestion={suggestion}
+              userVote={userVotes[suggestion.id] ?? 0}
+              isAuthenticated={isAuthenticated}
+            />
+          ))
+        ) : (
+          <p>No suggestions match your search and filters</p>
+        )}
       </div>
     </>
   );

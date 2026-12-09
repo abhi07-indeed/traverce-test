@@ -17,7 +17,7 @@ export default function UITestPage() {
       "Ravikumar's Cabin is in Mech Block 4th floor. Available from 10:00AM to 02:00PM.",
     upvotes: 0,
     downvotes: 2,
-    tags: ["Timing", "Faculty"],
+    tags: ["Time", "Faculty"],
     created_at: new Date(),
     status: "approved",
   };

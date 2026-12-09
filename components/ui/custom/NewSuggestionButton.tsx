@@ -31,6 +31,7 @@ import React from "react";
 import { Label } from "../label";
 import { createSuggestion } from "@/app/suggestions/actions";
 import { Plus } from "lucide-react";
+import SuggestionTagIcon from "@/components/ui/custom/SuggestionTagIcon";
 
 const tags = ["Faculty", "Cabin", "Time", "Office", "General"] as const;
 
@@ -41,9 +42,7 @@ export default function NewSuggestionButton() {
     <Sheet modal open={open} onOpenChange={setOpen}>
       <SheetTrigger
         render={
-          <Button
-            className="fixed inset-x-0 bottom-6 z-50 mx-auto w-fit"
-          >
+          <Button className="fixed inset-x-0 bottom-6 z-50 mx-auto w-fit">
             <Plus aria-hidden="true" />
             New Suggestion
           </Button>
@@ -52,16 +51,19 @@ export default function NewSuggestionButton() {
       <SheetContent
         showCloseButton
         side="bottom"
-        className="bg-amber-50 dark:bg-[#121d21]"
+        className="gap-3 bg-amber-50 dark:bg-[#121d21]"
       >
-        <SheetHeader>
-          <SheetTitle className={"text-center"}>Create a Suggestion</SheetTitle>
-          <SheetDescription>
-            Submit a new suggestion. Suggestions are first approved by mods
-            before becoming public.
+        <SheetHeader className="pb-0">
+          <SheetTitle className="text-center font-sans">
+            New Suggestion
+          </SheetTitle>
+          <SheetDescription className="text-center">
+            Submit a new suggestion. Suggestions are first approved by
+            moderators before becoming public.
           </SheetDescription>
         </SheetHeader>
         <ProfileForm setOpen={setOpen} />
+        <div className="mb-4"/>
       </SheetContent>
     </Sheet>
   );
@@ -89,19 +91,20 @@ function ProfileForm({
   }
 
   return (
-    <form className="grid items-start gap-6 px-4 mb-10" action={handleSubmit}>
-      <div className="flex flex-col gap-3 w-full">
-        <Label>Description</Label>
+    <form className="grid items-start gap-4 px-4" action={handleSubmit}>
+      <div className="flex w-full flex-col gap-2">
+        <Label htmlFor="textarea" className="font-sans">
+          Description
+        </Label>
         <Textarea
           id="textarea"
           name="description"
           placeholder="Enter your description here"
           maxLength={1024}
-          className="border-border bg-white text-black dark:bg-[#1a282d] dark:text-foreground"
           required
           minLength={20}
         />
-        <Label>Tags</Label>
+        <Label className="font-sans">Tags</Label>
         <TagsSelector name="tags" />
         {errorMessage && (
           <p className="text-sm text-destructive">{errorMessage}</p>
@@ -126,26 +129,27 @@ function TagsSelector({ name }: { name: string }) {
       name={name}
       required
     >
-      <ComboboxChips ref={anchor} className="w-full">
+      <ComboboxChips ref={anchor}>
         <ComboboxValue>
           {(values) => (
-            <React.Fragment>
+            <>
               {values.map((value: string) => (
-                <ComboboxChip key={value}>{value}</ComboboxChip>
+                <ComboboxChip key={value}>
+                  <SuggestionTagIcon tag={value} />
+                  {value}
+                </ComboboxChip>
               ))}
               <ComboboxChipsInput />
-            </React.Fragment>
+            </>
           )}
         </ComboboxValue>
       </ComboboxChips>
-      <ComboboxContent
-        anchor={anchor}
-        className="bg-amber-50 dark:bg-[#121d21]"
-      >
+      <ComboboxContent anchor={anchor}>
         <ComboboxEmpty>No items found.</ComboboxEmpty>
         <ComboboxList>
           {(item) => (
             <ComboboxItem key={item} value={item}>
+              <SuggestionTagIcon tag={item} />
               {item}
             </ComboboxItem>
           )}

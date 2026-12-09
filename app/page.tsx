@@ -10,7 +10,6 @@ export default function Home() {
         width={300}
         height={300}
         alt="map"
-        priority
       />
       <p className="ml-1 text-center text-4xl font-semibold">
         Where do you want to go?

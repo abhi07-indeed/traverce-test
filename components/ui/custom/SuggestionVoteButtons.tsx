@@ -104,7 +104,7 @@ export default function SuggestionVoteButtons({
   ];
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex w-full flex-row gap-2">
       {voteOptions.map(({ direction, count, variant, label, Icon }) => {
         const isActive = optimisticVote.userVote === direction;
         return (
@@ -116,7 +116,7 @@ export default function SuggestionVoteButtons({
             aria-label={label}
             aria-pressed={isActive}
             onClick={() => handleVote(direction)}
-            className={cn("p-2 w-18 justify-between gap-0.5 overflow-clip")}
+            className={cn("flex-1 justify-start gap-0.5 p-2")}
           >
             <Icon className={cn(isActive && "fill-current")} />
             <span className="text-sm leading-none font-head font-medium select-none">

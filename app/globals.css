@@ -1,13 +1,9 @@
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
 
 @layer base {
-  * {
-    @apply border-border;
-  }
   body {
     @apply bg-background text-foreground;
   }
@@ -33,6 +29,8 @@
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-hover: var(--primary-hover);
@@ -55,6 +53,8 @@
   --foreground: #000;
   --card: #fff;
   --card-foreground: #000;
+  --popover: var(--card);
+  --popover-foreground: var(--card-foreground);
   --primary: #ffdc58;
   --primary-hover: #ffd12e;
   --primary-foreground: #000;
@@ -77,6 +77,8 @@
   --foreground: #fcfcfc;
   --card: #365863;
   --card-foreground: #ffffff;
+  --popover: var(--card);
+  --popover-foreground: var(--card-foreground);
   --primary: #bdd3db;
   --primary-hover: #fff;
   --primary-foreground: #000;
