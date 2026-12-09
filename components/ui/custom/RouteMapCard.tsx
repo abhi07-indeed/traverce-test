@@ -1,11 +1,19 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Focus, RotateCcw, RotateCw, Scan } from "lucide-react";
+import {
+  Focus,
+  LocateFixed,
+  Navigation,
+  RotateCcw,
+  RotateCw,
+  Scan,
+} from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { FloorData, FloorKey, Graph, PathResult } from "@/lib/maps/types";
 import { cn } from "@/lib/utils";
 
@@ -522,6 +530,7 @@ export default function RouteMapCard({
 
   const zoomPercent = Math.round(view.zoom * 100);
   const canFocus = Boolean(result?.path?.length || highlightNodeId);
+  const activeFloorTab = floorTabs?.find((tab) => tab.active) ?? floorTabs?.[0];
 
   const svgOverlay = (
     <svg
@@ -539,15 +548,15 @@ export default function RouteMapCard({
             points={pathPoints}
             fill="none"
             stroke="#000000"
-            strokeWidth={18}
+            strokeWidth={22}
             strokeLinecap="round"
             strokeLinejoin="round"
           />
           <polyline
             points={pathPoints}
             fill="none"
-            stroke="#e63946"
-            strokeWidth={10}
+            stroke="#FFFF00"
+            strokeWidth={14}
             strokeLinecap="round"
             strokeLinejoin="round"
           />
@@ -561,23 +570,23 @@ export default function RouteMapCard({
                 transform={`translate(${node.x}, ${node.y}) scale(${markerScale})`}
               >
                 <title>{node.label}</title>
-                <circle cx={4} cy={4} r={28} fill="#000000" />
                 <circle
                   cx={0}
                   cy={0}
-                  r={28}
-                  fill="#ffdc58"
-                  stroke="#000000"
-                  strokeWidth={5}
+                  r={26}
+                  fill="#ffffff"
+                  stroke="#111827"
+                  strokeWidth={4}
                 />
                 <text
                   x={0}
                   y={1}
+                  transform={`rotate(${-rotation})`}
                   textAnchor="middle"
                   dominantBaseline="central"
-                  fill="#000000"
-                  fontSize={24}
-                  fontWeight={800}
+                  fill="#111827"
+                  fontSize={32}
+                  fontWeight={700}
                 >
                   {idx + 1}
                 </text>
@@ -589,27 +598,25 @@ export default function RouteMapCard({
             <g
               transform={`translate(${startNode.x}, ${startNode.y}) scale(${markerScale})`}
             >
-              <title>{startNode.label}</title>
-              <circle cx={5} cy={5} r={38} fill="#000000" />
+              <title>{startMarkerLabel === "S" ? startNode.label : `${startMarkerLabel} · ${startNode.label}`}</title>
               <circle
                 cx={0}
                 cy={0}
-                r={38}
-                fill="#22c55e"
-                stroke="#000000"
-                strokeWidth={6}
+                r={30}
+                fill="#16a34a"
+                stroke="#111827"
+                strokeWidth={8}
               />
-              <text
-                x={0}
-                y={1}
-                textAnchor="middle"
-                dominantBaseline="central"
-                fill="#000000"
-                fontSize={startMarkerLabel.length > 2 ? 18 : 30}
-                fontWeight={900}
-              >
-                {startMarkerLabel}
-              </text>
+              <g transform={`rotate(${-rotation})`}>
+                <Navigation
+                  x={-13}
+                  y={-13}
+                  width={26}
+                  height={26}
+                  color="#ffffff"
+                  strokeWidth={2.25}
+                />
+              </g>
             </g>
           )}
 
@@ -617,27 +624,25 @@ export default function RouteMapCard({
             <g
               transform={`translate(${endNode.x}, ${endNode.y}) scale(${markerScale})`}
             >
-              <title>{endNode.label}</title>
-              <circle cx={5} cy={5} r={40} fill="#000000" />
+              <title>{endMarkerLabel === "D" ? endNode.label : `${endMarkerLabel} · ${endNode.label}`}</title>
               <circle
                 cx={0}
                 cy={0}
-                r={40}
-                fill="#e63946"
-                stroke="#000000"
-                strokeWidth={6}
+                r={32}
+                fill="#dc2626"
+                stroke="#111827"
+                strokeWidth={8}
               />
-              <text
-                x={0}
-                y={1}
-                textAnchor="middle"
-                dominantBaseline="central"
-                fill="#ffffff"
-                fontSize={endMarkerLabel.length > 2 ? 18 : 32}
-                fontWeight={900}
-              >
-                {endMarkerLabel}
-              </text>
+              <g transform={`rotate(${-rotation})`}>
+                <LocateFixed
+                  x={-13}
+                  y={-13}
+                  width={26}
+                  height={26}
+                  color="#ffffff"
+                  strokeWidth={2.25}
+                />
+              </g>
             </g>
           )}
         </>
@@ -648,29 +653,29 @@ export default function RouteMapCard({
           transform={`translate(${soloNode.x}, ${soloNode.y}) scale(${markerScale})`}
         >
           <title>{soloNode.label}</title>
-          <circle cx={5} cy={5} r={42} fill="#000000" />
           <circle
             cx={0}
             cy={0}
-            r={42}
+            r={30}
             fill={
               highlightKind === "start"
-                ? "#22c55e"
+                ? "#16a34a"
                 : highlightKind === "same"
-                  ? "#ffdc58"
-                  : "#e63946"
+                  ? "#facc15"
+                  : "#dc2626"
             }
-            stroke="#000000"
-            strokeWidth={6}
+            stroke="#ffffff"
+            strokeWidth={2}
           />
           <text
             x={0}
             y={1}
+            transform={`rotate(${-rotation})`}
             textAnchor="middle"
             dominantBaseline="central"
-            fill={highlightKind === "destination" ? "#ffffff" : "#000000"}
-            fontSize={32}
-            fontWeight={900}
+            fill={highlightKind === "same" ? "#1f2937" : "#ffffff"}
+            fontSize={24}
+            fontWeight={800}
           >
             {highlightKind === "start"
               ? "S"
@@ -683,36 +688,10 @@ export default function RouteMapCard({
     </svg>
   );
 
-  return (
-    <Card className={cn("w-full", className)}>
-      <CardHeader className="gap-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <CardTitle className="text-lg">{floor.title} Map</CardTitle>
-          {badges?.map((badge) => (
-            <Badge key={badge.label} variant={badge.variant ?? "default"}>
-              {badge.label}
-            </Badge>
-          ))}
-        </div>
-        {floorTabs && floorTabs.length > 0 ? (
-          <div className="flex flex-wrap gap-1.5">
-            {floorTabs.map((tab) => (
-              <Button
-                key={tab.key}
-                type="button"
-                size="sm"
-                variant={tab.active ? "default" : "outline"}
-                onClick={tab.onClick}
-              >
-                {tab.label}
-              </Button>
-            ))}
-          </div>
-        ) : null}
-      </CardHeader>
-
-      <CardContent className="flex flex-col gap-3">
-        <div className="flex items-center gap-1.5">
+  const mapContent = (
+    <>
+      <div className="flex items-center justify-between">
+        <div className="flex gap-1.5">
           {canFocus ? (
             <Button
               type="button"
@@ -731,14 +710,14 @@ export default function RouteMapCard({
             disabled={
               view.zoom <= MIN_ZOOM + 0.01 && view.tx === 0 && view.ty === 0
             }
-            onClick={() => {
-              resetView();
-            }}
+            onClick={() => resetView()}
           >
             <Scan />
             Reset
           </Button>
+        </div>
 
+        <div className="flex gap-1.5">
           <Button
             type="button"
             size="icon-sm"
@@ -760,60 +739,108 @@ export default function RouteMapCard({
             <RotateCw />
           </Button>
         </div>
+      </div>
 
-        <div
-          ref={viewportRef}
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerUpOrCancel}
-          onPointerCancel={handlePointerUpOrCancel}
-          onDoubleClick={handleDoubleClick}
-          role="application"
-          aria-label={`${floor.title} interactive campus map`}
-          className={cn(
-            "relative w-full h-[52vh] min-h-[340px] max-h-[680px] overflow-hidden border-2 border-border bg-white shadow-sm select-none touch-none",
-            view.zoom > 1
-              ? isDragging
-                ? "cursor-grabbing"
-                : "cursor-grab"
-              : "cursor-zoom-in",
-          )}
-        >
-          {effectiveScale > 0 ? (
-            <div
-              style={{
-                width: floor.width,
-                height: floor.height,
-                left: viewport.width / 2 + view.tx - floor.width / 2,
-                top: viewport.height / 2 + view.ty - floor.height / 2,
-                transformOrigin: "center",
-                transform: `rotate(${rotation}deg) scale(${effectiveScale})`,
-              }}
-              className="absolute top-0 left-0"
+      <div
+        ref={viewportRef}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUpOrCancel}
+        onPointerCancel={handlePointerUpOrCancel}
+        onDoubleClick={handleDoubleClick}
+        role="application"
+        aria-label={`${floor.title} interactive campus map`}
+        className={cn(
+          "relative w-full h-[52vh] min-h-[340px] max-h-[680px] overflow-hidden border-2 border-border bg-white shadow-sm select-none touch-none",
+          view.zoom > 1
+            ? isDragging
+              ? "cursor-grabbing"
+              : "cursor-grab"
+            : "cursor-zoom-in",
+        )}
+      >
+        {effectiveScale > 0 ? (
+          <div
+            style={{
+              width: floor.width,
+              height: floor.height,
+              left: viewport.width / 2 + view.tx - floor.width / 2,
+              top: viewport.height / 2 + view.ty - floor.height / 2,
+              transformOrigin: "center",
+              transform: `rotate(${rotation}deg) scale(${effectiveScale})`,
+            }}
+            className="absolute top-0 left-0"
+          >
+            {svgOverlay}
+          </div>
+        ) : (
+          <div className="flex h-full w-full items-center justify-center">
+            <svg
+              viewBox={`0 0 ${floor.width} ${floor.height}`}
+              className="max-h-full max-w-full"
             >
-              {svgOverlay}
-            </div>
-          ) : (
-            <div className="flex h-full w-full items-center justify-center">
-              <svg
-                viewBox={`0 0 ${floor.width} ${floor.height}`}
-                className="max-h-full max-w-full"
-              >
-                <image
-                  href={imageHref}
-                  width={floor.width}
-                  height={floor.height}
-                />
-              </svg>
-            </div>
-          )}
-        </div>
+              <image
+                href={imageHref}
+                width={floor.width}
+                height={floor.height}
+              />
+            </svg>
+          </div>
+        )}
+      </div>
 
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Badge variant="outline">Pinch or Scroll to Zoom</Badge>
+        <Badge variant="secondary">{zoomPercent}%</Badge>
+      </div>
+    </>
+  );
+
+  const card = (
+    <Card className={cn("w-full", className)}>
+      <CardHeader className="gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <Badge variant="outline">Pinch or Scroll to Zoom</Badge>
-          <Badge variant="secondary">{zoomPercent}%</Badge>
+          <CardTitle className="text-lg">{floor.title} Map</CardTitle>
+          {badges?.map((badge) => (
+            <Badge key={badge.label} variant={badge.variant ?? "default"}>
+              {badge.label}
+            </Badge>
+          ))}
         </div>
-      </CardContent>
+        {floorTabs && floorTabs.length > 0 ? (
+          <TabsList className="w-full max-w-full min-w-0 flex-nowrap justify-start overflow-x-auto overscroll-x-contain">
+            {floorTabs.map((tab) => (
+              <TabsTrigger key={tab.key} value={tab.key}>
+                {tab.label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        ) : null}
+      </CardHeader>
+
+      {floorTabs?.length && activeFloorTab ? (
+        <TabsContent value={activeFloorTab.key}>
+          <CardContent className="flex flex-col gap-3">
+            {mapContent}
+          </CardContent>
+        </TabsContent>
+      ) : (
+        <CardContent className="flex flex-col gap-3">{mapContent}</CardContent>
+      )}
     </Card>
+  );
+
+  return floorTabs?.length && activeFloorTab ? (
+    <Tabs
+      value={activeFloorTab.key}
+      onValueChange={(key) =>
+        floorTabs.find((tab) => tab.key === key)?.onClick()
+      }
+      className="w-full"
+    >
+      {card}
+    </Tabs>
+  ) : (
+    card
   );
 }
