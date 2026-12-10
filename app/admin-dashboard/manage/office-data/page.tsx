@@ -9,15 +9,18 @@ export default async function ManageOfficeDataPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
-      <Button
-        render={<Link href="/admin-dashboard" />}
-        variant="outline"
-        size="sm"
-        className="w-fit"
-      >
-        <ArrowLeft />
-        Admin dashboard
-      </Button>
+      <div className="flex items-center gap-2">
+        <Button
+          render={<Link href="/admin-dashboard" />}
+          nativeButton={false}
+          variant="outline"
+          size="icon-sm"
+          aria-label="Back to admin dashboard"
+        >
+          <ArrowLeft />
+        </Button>
+        <span>Admin dashboard</span>
+      </div>
       <h1 className="font-head text-3xl">Manage office data</h1>
       <Card>
         <CardContent>No office records yet.</CardContent>
