@@ -93,11 +93,11 @@ export default function AppDrawer() {
         <SheetHeader className="items-center gap-4">
           <Image
             src="/traverce_logo.png"
-            width={128}
-            height={128}
+            width={96}
+            height={96}
             alt="logo"
           ></Image>
-          <p className="text-3xl p-0 font-medium">Traverce</p>
+          <p className="text-2xl p-0 font-medium">Traverce</p>
           <Separator></Separator>
         </SheetHeader>
 
