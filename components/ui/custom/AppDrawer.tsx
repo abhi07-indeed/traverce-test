@@ -46,13 +46,13 @@ const itemTiles: DrawerItem[] = [
     icon: <UserRound />,
     title: "Faculty",
     description: "Find cabin details & available timings",
-    redirectTo: "/",
+    redirectTo: "/faculty",
   },
   {
     icon: <Building />,
     title: "Offices",
     description: "Find office details & timings",
-    redirectTo: "/",
+    redirectTo: "/offices",
   },
   {
     icon: <Scroll />,

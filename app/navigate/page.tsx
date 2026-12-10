@@ -10,12 +10,12 @@ export default async function NavigationPage({
   const initialFrom = typeof params.from === "string" ? params.from : undefined;
 
   return (
-    <main className="flex-1 py-2">
+    <div className="flex-1">
       <CampusNavigator
         key={`${initialTo ?? ""}|${initialFrom ?? ""}`}
         initialTo={initialTo}
         initialFrom={initialFrom}
       />
-    </main>
+    </div>
   );
 }
