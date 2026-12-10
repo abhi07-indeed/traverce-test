@@ -89,7 +89,7 @@ export default function AppDrawer() {
       <SheetTrigger render={<Button size={"icon"} />}>
         <MenuIcon />
       </SheetTrigger>
-      <SheetContent showCloseButton={false} side="left">
+      <SheetContent showCloseButton={false} side="left" className="gap-0">
         <SheetHeader className="items-center gap-4">
           <Image
             src="/traverce_logo.png"
@@ -98,7 +98,7 @@ export default function AppDrawer() {
             alt="logo"
           ></Image>
           <p className="text-2xl p-0 font-medium">Traverce</p>
-          <Separator></Separator>
+          <Separator/>
         </SheetHeader>
 
         <div className="px-4 gap-4 flex flex-col">
