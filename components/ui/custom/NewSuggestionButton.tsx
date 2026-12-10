@@ -19,7 +19,6 @@ import {
   Sheet,
   SheetContent,
   SheetHeader,
-  SheetTrigger,
   SheetTitle,
   SheetDescription,
 } from "@/components/ui/sheet";
@@ -30,23 +29,37 @@ import { useSession } from "next-auth/react";
 import React from "react";
 import { Label } from "../label";
 import { createSuggestion } from "@/app/suggestions/actions";
+import { signIn } from "next-auth/react";
+import ConfirmationDialog from "@/components/ui/custom/ConfirmationDialog";
 import { Plus } from "lucide-react";
 import SuggestionTagIcon from "@/components/ui/custom/SuggestionTagIcon";
 import { suggestionTags } from "@/lib/suggestion-tags";
 
 export default function NewSuggestionButton() {
   const [open, setOpen] = React.useState(false);
+  const [confirmSignIn, setConfirmSignIn] = React.useState(false);
+  const { status } = useSession();
+  const isAuthenticated = status === "authenticated";
+
+  function openSuggestionForm() {
+    if (status === "loading") return;
+    if (!isAuthenticated) {
+      setConfirmSignIn(true);
+      return;
+    }
+    setOpen(true);
+  }
 
   return (
     <Sheet modal open={open} onOpenChange={setOpen}>
-      <SheetTrigger
-        render={
-          <Button className="fixed inset-x-0 bottom-6 z-50 mx-auto w-fit">
-            <Plus aria-hidden="true" />
-            New Suggestion
-          </Button>
-        }
-      />
+      <Button
+        className="fixed inset-x-0 bottom-6 z-50 mx-auto w-fit"
+        disabled={status === "loading"}
+        onClick={openSuggestionForm}
+      >
+        <Plus aria-hidden="true" />
+        New Suggestion
+      </Button>
       <SheetContent
         showCloseButton
         side="bottom"
@@ -61,23 +74,46 @@ export default function NewSuggestionButton() {
             moderators before becoming public.
           </SheetDescription>
         </SheetHeader>
-        <ProfileForm setOpen={setOpen} />
-        <div className="mb-4"/>
+        <ProfileForm
+          setOpen={setOpen}
+          isAuthenticated={isAuthenticated}
+          onRequireSignIn={() => setConfirmSignIn(true)}
+        />
+        <div className="mb-4" />
       </SheetContent>
+      <ConfirmationDialog
+        open={confirmSignIn}
+        onOpenChange={setConfirmSignIn}
+        title="Sign in to submit a suggestion?"
+        description="You’ll return here after signing in."
+        confirmLabel="Continue to sign in"
+        onConfirm={() => {
+          const redirectTo = window.location.pathname + window.location.search;
+          void signIn(undefined, { redirectTo });
+        }}
+      />
     </Sheet>
   );
 }
 
 function ProfileForm({
   setOpen,
+  isAuthenticated,
+  onRequireSignIn,
 }: {
   setOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  isAuthenticated: boolean;
+  onRequireSignIn: () => void;
 }) {
-  const { status } = useSession();
   const [isPending, startTransition] = React.useTransition();
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
 
   function handleSubmit(formData: FormData) {
+    if (!isAuthenticated) {
+      onRequireSignIn();
+      return;
+    }
+
     setErrorMessage(null);
     startTransition(async () => {
       const result = await createSuggestion(formData);
@@ -109,7 +145,7 @@ function ProfileForm({
           <p className="text-sm text-destructive">{errorMessage}</p>
         )}
       </div>
-      <Button disabled={status !== "authenticated" || isPending} type="submit">
+      <Button disabled={isPending} type="submit">
         {isPending ? "Submitting..." : "Submit"}
       </Button>
     </form>
