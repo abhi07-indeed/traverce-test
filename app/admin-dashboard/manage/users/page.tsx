@@ -1,8 +1,8 @@
 import Link from "next/link";
 import {
   ArrowLeft,
+  Shield,
   ShieldCheck,
-  ShieldOff,
   ShieldPlus,
   UserRound,
   Users,
@@ -15,6 +15,32 @@ import ConfirmDeleteButton from "@/components/ui/custom/ConfirmDeleteButton";
 import { Item } from "@/components/ui/item";
 import { getAdminUsers } from "../../data";
 import { deleteUser, setUserRole } from "../../actions";
+
+const roleConfig = {
+  user: {
+    variant: "outline" as const,
+    icon: UserRound,
+    className: "",
+    actionLabel: "Set user",
+    buttonVariant: "outline" as const,
+  },
+  moderator: {
+    variant: "outline" as const,
+    icon: Shield,
+    className: "bg-blue-300 text-blue-950",
+    actionLabel: "Make mod",
+    buttonVariant: "secondary" as const,
+  },
+  admin: {
+    variant: "default" as const,
+    icon: ShieldCheck,
+    className: "",
+    actionLabel: "Make admin",
+    buttonVariant: "default" as const,
+  },
+};
+
+const assignableRoles = ["user", "moderator", "admin"] as const;
 
 export default async function ManageUsersPage() {
   const { adminId, users } = await getAdminUsers();
@@ -37,7 +63,12 @@ export default async function ManageUsersPage() {
       {users.length ? (
         <div className="flex flex-col gap-3">
           {users.map((user) => {
-            const isAdmin = user.role === "admin";
+            const currentRole =
+              user.role in roleConfig
+                ? (user.role as keyof typeof roleConfig)
+                : "user";
+            const roleMeta = roleConfig[currentRole];
+            const RoleIcon = roleMeta.icon;
 
             return (
               <Item
@@ -57,13 +88,18 @@ export default async function ManageUsersPage() {
                       <span className="truncate font-bold">
                         {user.name ?? "Unnamed user"}
                       </span>
-                      <Badge variant={isAdmin ? "default" : "outline"}>
-                        {isAdmin ? <ShieldCheck /> : <UserRound />}
-                        {user.role}
-                      </Badge>
-                      {user.id === adminId && (
-                        <Badge variant="secondary">You</Badge>
-                      )}
+                      <div className="flex items-center gap-2">
+                        <Badge
+                          variant={roleMeta.variant}
+                          className={roleMeta.className}
+                        >
+                          <RoleIcon />
+                          {user.role}
+                        </Badge>
+                        {user.id === adminId && (
+                          <Badge variant="secondary">You</Badge>
+                        )}
+                      </div>
                     </div>
                     {user.email && (
                       <p className="break-all text-sm text-muted-foreground sm:truncate">
@@ -74,24 +110,33 @@ export default async function ManageUsersPage() {
                 </div>
 
                 {user.id !== adminId && (
-                  <div className="flex items-center gap-2 sm:shrink-0">
-                    <form action={setUserRole} className="flex-1 sm:flex-initial">
-                      <input type="hidden" name="userId" value={user.id} />
-                      <input
-                        type="hidden"
-                        name="role"
-                        value={isAdmin ? "user" : "admin"}
-                      />
-                      <Button
-                        type="submit"
-                        size="sm"
-                        variant={isAdmin ? "outline" : "default"}
-                        className="w-full sm:w-auto"
-                      >
-                        {isAdmin ? <ShieldOff /> : <ShieldPlus />}
-                        {isAdmin ? "Remove admin" : "Make admin"}
-                      </Button>
-                    </form>
+                  <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
+                    {assignableRoles
+                      .filter((role) => role !== currentRole)
+                      .map((targetRole) => {
+                        const target = roleConfig[targetRole];
+                        const TargetIcon =
+                          targetRole === "admin" ? ShieldPlus : target.icon;
+
+                        return (
+                          <form key={targetRole} action={setUserRole}>
+                            <input type="hidden" name="userId" value={user.id} />
+                            <input
+                              type="hidden"
+                              name="role"
+                              value={targetRole}
+                            />
+                            <Button
+                              type="submit"
+                              size="sm"
+                              variant={target.buttonVariant}
+                            >
+                              <TargetIcon />
+                              {target.actionLabel}
+                            </Button>
+                          </form>
+                        );
+                      })}
                     <ConfirmDeleteButton
                       action={deleteUser}
                       fields={{ userId: user.id }}
@@ -99,6 +144,7 @@ export default async function ManageUsersPage() {
                       description={`This permanently deletes ${user.name ?? user.email ?? "this user"}.`}
                       size="icon-sm"
                       ariaLabel="Delete user"
+                      className="ml-auto sm:ml-0"
                     />
                   </div>
                 )}

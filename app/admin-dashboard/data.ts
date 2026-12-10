@@ -1,12 +1,14 @@
 import "server-only";
 import { authDb, supabase } from "@/lib/supabase/server";
-import { requireAdmin } from "@/lib/auth/require-admin";
+import { requireAdmin, requireStaff } from "@/lib/auth/require-admin";
 
 export async function getAdminOverview() {
-  await requireAdmin();
+  const user = await requireStaff();
 
   const [users, suggestions, pending, recent] = await Promise.all([
-    authDb.from("users").select("id", { count: "exact", head: true }),
+    user.role === "admin"
+      ? authDb.from("users").select("id", { count: "exact", head: true })
+      : Promise.resolve({ count: 0, error: null }),
     supabase.from("suggestions").select("id", { count: "exact", head: true }),
     supabase
       .from("suggestions")
@@ -24,6 +26,7 @@ export async function getAdminOverview() {
   }
 
   return {
+    role: user.role,
     users: users.count ?? 0,
     suggestions: suggestions.count ?? 0,
     pending: pending.count ?? 0,
@@ -43,7 +46,7 @@ export async function getAdminUsers() {
 }
 
 export async function getAdminSuggestions() {
-  await requireAdmin();
+  await requireStaff();
   const { data, error } = await supabase
     .from("suggestions")
     .select(

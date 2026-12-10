@@ -46,6 +46,11 @@ const itemTiles = [
 
 export default async function AdminDashboardPage() {
   const overview = await getAdminOverview();
+  const isAdmin = overview.role === "admin";
+  const visibleItemTiles = isAdmin
+    ? itemTiles
+    : itemTiles.filter((item) => item.redirectTo !== "/admin-dashboard/manage/users");
+
   const metrics = [
     {
       label: "Pending review",
@@ -55,19 +60,23 @@ export default async function AdminDashboardPage() {
       iconClassName: "text-primary-foreground",
       valueClassName: "text-5xl",
     },
-    {
-      label: "Users",
-      value: overview.users,
-      icon: Users,
-      cardClassName: "col-span-1",
-      iconClassName: "text-muted-foreground",
-      valueClassName: "text-3xl",
-    },
+    ...(isAdmin
+      ? [
+          {
+            label: "Users",
+            value: overview.users,
+            icon: Users,
+            cardClassName: "col-span-1",
+            iconClassName: "text-muted-foreground",
+            valueClassName: "text-3xl",
+          },
+        ]
+      : []),
     {
       label: "Suggestions",
       value: overview.suggestions,
       icon: Scroll,
-      cardClassName: "col-span-1",
+      cardClassName: isAdmin ? "col-span-1" : "col-span-2",
       iconClassName: "text-muted-foreground",
       valueClassName: "text-3xl",
     },
@@ -77,7 +86,9 @@ export default async function AdminDashboardPage() {
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-8">
       <div className="flex items-center gap-2.5">
         <UserRoundShield className="size-7 shrink-0" />
-        <h1 className="font-head text-2xl sm:text-3xl">Admin Dashboard</h1>
+        <h1 className="font-head text-2xl sm:text-3xl">
+          {isAdmin ? "Admin Dashboard" : "Moderator Dashboard"}
+        </h1>
       </div>
 
       <section
@@ -119,7 +130,7 @@ export default async function AdminDashboardPage() {
           <h2 className="font-head text-xl">Manage</h2>
         </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {itemTiles.map((item) => (
+          {visibleItemTiles.map((item) => (
             <ItemTile
               key={item.title}
               item={item}

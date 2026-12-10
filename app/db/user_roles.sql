@@ -3,20 +3,12 @@
 ALTER TABLE next_auth.users
   ADD COLUMN IF NOT EXISTS role text NOT NULL DEFAULT 'user';
 
-DO $$
-BEGIN
-  IF NOT EXISTS (
-    SELECT 1
-    FROM pg_constraint
-    WHERE conname = 'next_auth_users_role_check'
-      AND conrelid = 'next_auth.users'::regclass
-  ) THEN
-    ALTER TABLE next_auth.users
-      ADD CONSTRAINT next_auth_users_role_check
-      CHECK (role IN ('user', 'admin'));
-  END IF;
-END;
-$$;
+ALTER TABLE next_auth.users
+  DROP CONSTRAINT IF EXISTS next_auth_users_role_check;
+
+ALTER TABLE next_auth.users
+  ADD CONSTRAINT next_auth_users_role_check
+  CHECK (role IN ('user', 'moderator', 'admin'));
 
 -- Auth.js uses the server secret/service role, which bypasses RLS.
 -- No browser Supabase Auth policies are needed for these tables.

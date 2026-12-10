@@ -72,10 +72,17 @@ const itemTiles: DrawerItem[] = [
 export default function AppDrawer() {
   const [open, setOpen] = useState(false);
   const { data: session } = useSession();
-  const isAdmin = session?.user.role === "admin";
-  const visibleTiles = itemTiles.filter(
-    (item) => item.title !== "Admin" || isAdmin
-  );
+  const role = session?.user.role;
+  const visibleTiles = itemTiles
+    .filter(
+      (item) =>
+        item.title !== "Admin" || role === "admin" || role === "moderator"
+    )
+    .map((item) =>
+      item.title === "Admin" && role === "moderator"
+        ? { ...item, title: "Moderator", description: "Moderator panel" }
+        : item
+    );
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>

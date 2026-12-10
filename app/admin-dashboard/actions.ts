@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { authDb, supabase } from "@/lib/supabase/server";
-import { requireAdmin } from "@/lib/auth/require-admin";
+import { requireAdmin, requireStaff } from "@/lib/auth/require-admin";
 
 const suggestionStatuses = [
   "pending",
@@ -11,11 +11,13 @@ const suggestionStatuses = [
   "archived",
 ] as const;
 
+const userRoles = ["user", "moderator", "admin"] as const;
+
 const uuidPattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export async function setSuggestionStatus(formData: FormData) {
-  await requireAdmin();
+  await requireStaff();
   const id = Number(formData.get("id"));
   const status = formData.get("status");
 
@@ -40,7 +42,7 @@ export async function setSuggestionStatus(formData: FormData) {
 }
 
 export async function deleteSuggestion(formData: FormData) {
-  await requireAdmin();
+  await requireStaff();
   const id = Number(formData.get("id"));
 
   if (!Number.isSafeInteger(id) || id <= 0) {
@@ -64,7 +66,8 @@ export async function setUserRole(formData: FormData) {
     typeof userId !== "string" ||
     !uuidPattern.test(userId) ||
     userId === admin.id ||
-    (role !== "user" && role !== "admin")
+    typeof role !== "string" ||
+    !userRoles.includes(role as (typeof userRoles)[number])
   ) {
     return;
   }

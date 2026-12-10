@@ -6,3 +6,9 @@ export async function requireAdmin() {
   if (user?.role !== "admin") redirect("/");
   return user;
 }
+
+export async function requireStaff() {
+  const user = (await auth())?.user;
+  if (user?.role !== "admin" && user?.role !== "moderator") redirect("/");
+  return user;
+}

@@ -2,10 +2,10 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { requireAdmin } from "@/lib/auth/require-admin";
+import { requireStaff } from "@/lib/auth/require-admin";
 
 export default async function ManageOfficeDataPage() {
-  await requireAdmin();
+  await requireStaff();
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
