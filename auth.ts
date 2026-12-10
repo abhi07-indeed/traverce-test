@@ -9,5 +9,12 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     url: process.env.SUPABASE_URL!,
     secret: process.env.SUPABASE_SECRET!,
   }),
+  callbacks: {
+    session({ session, user }) {
+      session.user.id = user.id;
+      session.user.role = user.role ?? "user";
+      return session;
+    },
+  },
   trustHost: true,
 });

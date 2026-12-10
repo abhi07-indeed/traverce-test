@@ -17,7 +17,7 @@ import {
   ComboboxValue,
   useComboboxAnchor,
 } from "@/components/ui/combobox";
-import type { UserVoteState } from "@/app/db/actions";
+import type { UserVoteState } from "@/app/db/types";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../input-group";
 import { SearchIcon, SlidersHorizontal } from "lucide-react";
 import SuggestionTagIcon from "@/components/ui/custom/SuggestionTagIcon";

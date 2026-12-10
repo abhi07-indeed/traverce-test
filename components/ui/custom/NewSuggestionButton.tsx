@@ -32,8 +32,7 @@ import { Label } from "../label";
 import { createSuggestion } from "@/app/suggestions/actions";
 import { Plus } from "lucide-react";
 import SuggestionTagIcon from "@/components/ui/custom/SuggestionTagIcon";
-
-const tags = ["Faculty", "Cabin", "Time", "Office", "General"] as const;
+import { suggestionTags } from "@/lib/suggestion-tags";
 
 export default function NewSuggestionButton() {
   const [open, setOpen] = React.useState(false);
@@ -124,8 +123,8 @@ function TagsSelector({ name }: { name: string }) {
     <Combobox
       multiple
       autoHighlight
-      items={tags}
-      defaultValue={[tags[0]]}
+      items={suggestionTags}
+      defaultValue={[suggestionTags[0]]}
       name={name}
       required
     >

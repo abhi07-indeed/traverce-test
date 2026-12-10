@@ -2,18 +2,15 @@
 
 import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
-import {
-  castSuggestionVote,
-  insertSuggestion,
-  type CastVoteResult,
-  type VoteDirection,
-} from "../db/actions";
+import { suggestionTags, type SuggestionTag } from "@/lib/suggestion-tags";
+import { castSuggestionVote, insertSuggestion } from "../db/actions";
+import type { CastVoteResult, NewSuggestion, VoteDirection } from "../db/types";
 
 export async function createSuggestion(
   formData: FormData
 ): Promise<{ error: string | null }> {
-  const description = formData.get("description");
-  const tags = formData.getAll("tags");
+  const descriptionValue = formData.get("description");
+  const tagValues = formData.getAll("tags");
 
   const session = await auth();
 
@@ -21,10 +18,30 @@ export async function createSuggestion(
     return { error: "Please sign in to submit a suggestion." };
   }
 
-  const newSuggestion = {
+  if (typeof descriptionValue !== "string") {
+    return { error: "Please enter a description." };
+  }
+
+  const description = descriptionValue.trim();
+  const tags = tagValues.filter(
+    (tag): tag is SuggestionTag =>
+      typeof tag === "string" &&
+      suggestionTags.includes(tag as SuggestionTag)
+  );
+  if (
+    description.length < 20 ||
+    description.length > 1024 ||
+    tags.length !== tagValues.length ||
+    tags.length === 0 ||
+    tags.length > suggestionTags.length
+  ) {
+    return { error: "Enter a 20–1024 character description and valid tags." };
+  }
+
+  const newSuggestion: NewSuggestion = {
     user_id: session.user.id,
-    username: session.user.name,
-    user_profile: session.user.image,
+    username: session.user.name ?? "User",
+    user_profile: session.user.image ?? null,
     description,
     upvotes: 0,
     downvotes: 0,
@@ -35,7 +52,7 @@ export async function createSuggestion(
   const { error } = await insertSuggestion(newSuggestion);
 
   if (error) {
-    return { error: error.message };
+    return { error: "Could not submit your suggestion. Please try again." };
   }
 
   revalidatePath("/suggestions");
@@ -71,7 +88,7 @@ export async function voteSuggestion(
   if (error || !data) {
     return {
       data: null,
-      error: error?.message ?? "Failed to register vote.",
+      error: "Could not register your vote. Please try again.",
     };
   }
 

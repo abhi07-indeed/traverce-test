@@ -1,3 +1,4 @@
+import "server-only"
 import { createClient } from "@supabase/supabase-js"
 
 // Server-side client — uses the secret key, bypasses RLS.

@@ -11,14 +11,14 @@ import {
 } from "@/components/ui/item";
 import SuggestionVoteButtons from "@/components/ui/custom/SuggestionVoteButtons";
 import SuggestionTagIcon from "@/components/ui/custom/SuggestionTagIcon";
-import type { UserVoteState } from "@/app/db/actions";
+import type { UserVoteState } from "@/app/db/types";
 
 export type Suggestion = {
   id: number;
-  created_at: Date;
+  created_at: Date | string;
   user_id?: string | null;
   username: string;
-  user_profile: string;
+  user_profile: string | null;
   description: string;
   upvotes: number;
   downvotes: number;
@@ -45,7 +45,7 @@ export default function SuggestionCard({
       <ItemHeader className="justify-start">
         <ItemMedia>
           <Avatar>
-            <AvatarImage src={suggestion.user_profile} />
+            <AvatarImage src={suggestion.user_profile ?? undefined} />
             <AvatarFallback>U</AvatarFallback>
           </Avatar>
         </ItemMedia>

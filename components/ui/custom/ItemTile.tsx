@@ -17,13 +17,18 @@ import {
   ItemActions,
 } from "@/components/ui/item";
 
-type Item = { icon: ReactNode; title: string; description: string };
+type Tile = {
+  icon: ReactNode;
+  title: string;
+  description: string;
+  variant?: "default" | "destructive";
+};
 
 export default function ItemTile({
   item,
   redirectTo,
 }: {
-  item: Item;
+  item: Tile;
   redirectTo: string;
 }) {
   const router = useRouter();
@@ -40,7 +45,11 @@ export default function ItemTile({
         <ItemActions>
           <SheetClose
             render={
-              <Button size="icon" onClick={() => router.push(redirectTo)} />
+              <Button
+                size="icon"
+                variant={item.variant}
+                onClick={() => router.push(redirectTo)}
+              />
             }
           >
             <ArrowRightIcon />

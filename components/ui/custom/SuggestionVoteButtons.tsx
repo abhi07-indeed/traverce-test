@@ -7,7 +7,7 @@ import { ArrowBigDown, ArrowBigUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { voteSuggestion } from "@/app/suggestions/actions";
-import type { UserVoteState, VoteDirection } from "@/app/db/actions";
+import type { UserVoteState, VoteDirection } from "@/app/db/types";
 
 type VoteState = {
   upvotes: number;
