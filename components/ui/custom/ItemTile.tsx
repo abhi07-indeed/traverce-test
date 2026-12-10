@@ -43,17 +43,16 @@ export default function ItemTile({
         </ItemContent>
 
         <ItemActions>
-          <SheetClose
-            render={
-              <Button
-                size="icon"
-                variant={item.variant}
-                onClick={() => router.push(redirectTo)}
-              />
-            }
-          >
-            <ArrowRightIcon />
-          </SheetClose>
+          {
+            <Button
+              size="icon"
+              variant={item.variant}
+              onClick={() => router.push(redirectTo)}
+            >
+              <ArrowRightIcon />
+            </Button>
+          }
+          
         </ItemActions>
       </Item>
     </Card>

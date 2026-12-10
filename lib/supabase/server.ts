@@ -8,3 +8,9 @@ export const supabase = createClient(
   process.env.SUPABASE_SECRET!,
   { db: { schema: "features" } }
 )
+
+export const authDb = createClient(
+  process.env.SUPABASE_URL!,
+  process.env.SUPABASE_SECRET!,
+  { db: { schema: "next_auth" } }
+)

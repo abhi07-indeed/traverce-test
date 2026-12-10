@@ -84,8 +84,8 @@ export default function NewSuggestionButton() {
       <ConfirmationDialog
         open={confirmSignIn}
         onOpenChange={setConfirmSignIn}
-        title="Sign in to submit a suggestion?"
-        description="You’ll return here after signing in."
+        title="Sign in to submit a suggestion"
+        description="You need to be signed in to submit suggestions of your own"
         confirmLabel="Continue to sign in"
         onConfirm={() => {
           const redirectTo = window.location.pathname + window.location.search;

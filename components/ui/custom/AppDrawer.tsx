@@ -11,6 +11,7 @@ import { Separator } from "@/components/ui/separator";
 
 import {
   Sheet,
+  SheetClose,
   SheetContent,
   SheetFooter,
   SheetHeader,
@@ -95,11 +96,13 @@ export default function AppDrawer() {
         <div className="px-4 gap-4 flex flex-col">
           {visibleTiles.map((item) => {
             return (
-              <ItemTile
+              <SheetClose>
+                <ItemTile
                 key={item.title}
                 item={item}
                 redirectTo={item.redirectTo}
               />
+              </SheetClose>
             );
           })}
         </div>
