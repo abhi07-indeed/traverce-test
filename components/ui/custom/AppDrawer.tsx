@@ -1,5 +1,9 @@
+"use client";
+
+import { useState, type ReactNode } from "react";
 import ItemTile from "./ItemTile";
 import Image from "next/image";
+import { useSession } from "next-auth/react";
 
 import ToggleThemeButton from "./ToggleThemeButton";
 
@@ -16,42 +20,72 @@ import {
 
 import {
   MenuIcon,
-  BuildingIcon,
-  ScrollIcon,
-  UserRoundIcon,
-  CompassIcon
+  Building,
+  Scroll,
+  UserRound,
+  Compass,
+  UserRoundShield
 } from "lucide-react";
 
-const itemTiles = [
+type DrawerItem = {
+  icon: ReactNode;
+  title: string;
+  description: string;
+  redirectTo: string;
+  variant?: "default" | "destructive";
+};
+
+const itemTiles: DrawerItem[] = [
   {
-    icon: <CompassIcon />,
+    icon: <Compass />,
     title: "Navigate",
-    description: "Traverse the campus effortlessly (false)",
+    description: "Traverse the campus effortlessly",
     redirectTo: "/navigate",
   },
   {
-    icon: <UserRoundIcon />,
+    icon: <UserRound />,
     title: "Faculty",
     description: "Find cabin details & available timings",
     redirectTo: "/",
   },
   {
-    icon: <BuildingIcon />,
+    icon: <Building />,
     title: "Offices",
     description: "Find office details & timings",
     redirectTo: "/",
   },
   {
-    icon: <ScrollIcon />,
+    icon: <Scroll />,
     title: "Suggestions",
     description: "Explore user suggestions or submit your own",
     redirectTo: "/suggestions",
   },
+  {
+    icon: <UserRoundShield />,
+    title: "Admin",
+    description: "Administrator panel",
+    redirectTo: "/admin-dashboard",
+    variant: "destructive",
+  },
 ];
 
-export default async function AppDrawer() {
+export default function AppDrawer() {
+  const [open, setOpen] = useState(false);
+  const { data: session } = useSession();
+  const role = session?.user.role;
+  const visibleTiles = itemTiles
+    .filter(
+      (item) =>
+        item.title !== "Admin" || role === "admin" || role === "moderator"
+    )
+    .map((item) =>
+      item.title === "Admin" && role === "moderator"
+        ? { ...item, title: "Moderator", description: "Moderator panel" }
+        : item
+    );
+
   return (
-    <Sheet>
+    <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger render={<Button size={"icon"} />}>
         <MenuIcon />
       </SheetTrigger>
@@ -67,15 +101,14 @@ export default async function AppDrawer() {
         </SheetHeader>
 
         <div className="px-4 gap-4 flex flex-col">
-          {itemTiles.map((item) => {
-            return (
-              <ItemTile
-                key={item.title}
-                item={item}
-                redirectTo={item.redirectTo}
-              />
-            );
-          })}
+          {visibleTiles.map((item) => (
+            <ItemTile
+              key={item.title}
+              item={item}
+              redirectTo={item.redirectTo}
+              onNavigate={() => setOpen(false)}
+            />
+          ))}
         </div>
 
         <SheetFooter>

@@ -1,10 +1,12 @@
 "use client";
 
+import { useState } from "react";
 import { useSession, signIn, signOut } from "next-auth/react";
 
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { LogInIcon } from "lucide-react";
+import ConfirmationDialog from "@/components/ui/custom/ConfirmationDialog";
+import { LogInIcon, LogOutIcon } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
 
 import {
@@ -17,6 +19,7 @@ import {
 
 export default function UserIconButton() {
   const { data } = useSession();
+  const [confirmSignOut, setConfirmSignOut] = useState(false);
   const profileImage = data?.user?.image;
 
   return (
@@ -29,15 +32,18 @@ export default function UserIconButton() {
             }
           >
             <Avatar size="lg">
-              <AvatarImage src={profileImage!}></AvatarImage>
+              <AvatarImage src={profileImage ?? undefined} />
               <AvatarFallback>
                 <Spinner />
               </AvatarFallback>
             </Avatar>
           </DropdownMenuTrigger>
           <DropdownMenuContent className={"bg-secondary-foreground"}>
-            <DropdownMenuItem variant="destructive" onClick={() => signOut()}>
-              <LogInIcon />
+            <DropdownMenuItem
+              variant="destructive"
+              onClick={() => setConfirmSignOut(true)}
+            >
+              <LogOutIcon />
               Logout
             </DropdownMenuItem>
           </DropdownMenuContent>
@@ -55,6 +61,17 @@ export default function UserIconButton() {
           </Avatar>
         </Button>
       )}
+      <ConfirmationDialog
+        open={confirmSignOut}
+        onOpenChange={setConfirmSignOut}
+        title="Sign out of Traverce?"
+        description="You can sign in again whenever you need to."
+        confirmLabel="Sign out"
+        variant="destructive"
+        onConfirm={() => {
+          void signOut({ redirectTo: "/" });
+        }}
+      />
     </>
   );
 }

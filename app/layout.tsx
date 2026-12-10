@@ -35,9 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ThemeProvider attribute="class" defaultTheme="light">
           <header className="sticky top-0 z-40 bg-background">
             <AppHeader className="px-5 py-4" />
-            <div className="px-5">
-              <Separator />
-            </div>
+
           </header>
           <main className="flex-1 flex flex-col p-5">{children}</main>
         </ThemeProvider>

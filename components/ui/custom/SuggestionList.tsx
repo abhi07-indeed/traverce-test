@@ -17,7 +17,9 @@ import {
   ComboboxValue,
   useComboboxAnchor,
 } from "@/components/ui/combobox";
-import type { UserVoteState } from "@/app/db/actions";
+import type { UserVoteState } from "@/app/db/types";
+import { deleteOwnSuggestion } from "@/app/suggestions/actions";
+import ConfirmDeleteButton from "@/components/ui/custom/ConfirmDeleteButton";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../input-group";
 import { SearchIcon, SlidersHorizontal } from "lucide-react";
 import SuggestionTagIcon from "@/components/ui/custom/SuggestionTagIcon";
@@ -27,10 +29,12 @@ export default function SuggestionList({
   suggestions,
   userVotes,
   isAuthenticated,
+  currentUserId = null,
 }: {
   suggestions: Suggestion[];
   userVotes: Record<number, UserVoteState>;
   isAuthenticated: boolean;
+  currentUserId?: string | null;
 }) {
   const [query, setQuery] = useState("");
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
@@ -50,9 +54,6 @@ export default function SuggestionList({
   return (
     <>
       <Card>
-        <CardHeader>
-          <CardTitle className="text-xl">Browse Suggestions</CardTitle>
-        </CardHeader>
         <CardContent className="flex flex-col gap-3">
           <InputGroup className="h-12">
             <InputGroupInput
@@ -112,6 +113,18 @@ export default function SuggestionList({
               suggestion={suggestion}
               userVote={userVotes[suggestion.id] ?? 0}
               isAuthenticated={isAuthenticated}
+              headerAddon={
+                currentUserId && suggestion.user_id === currentUserId ? (
+                  <ConfirmDeleteButton
+                    action={deleteOwnSuggestion}
+                    fields={{ id: suggestion.id }}
+                    title="Delete suggestion?"
+                    description="This will permanently delete your suggestion."
+                    size="icon-xs"
+                    ariaLabel="Delete suggestion"
+                  />
+                ) : undefined
+              }
             />
           ))
         ) : (

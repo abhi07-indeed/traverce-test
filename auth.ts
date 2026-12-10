@@ -5,9 +5,19 @@ import { SupabaseAdapter } from "@auth/supabase-adapter";
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   providers: [GitHub, Google],
+  pages: {
+    signIn: "/login",
+  },
   adapter: SupabaseAdapter({
     url: process.env.SUPABASE_URL!,
     secret: process.env.SUPABASE_SECRET!,
   }),
+  callbacks: {
+    session({ session, user }) {
+      session.user.id = user.id;
+      session.user.role = user.role ?? "user";
+      return session;
+    },
+  },
   trustHost: true,
 });
