@@ -1,5 +1,12 @@
 import type { ReactNode } from "react";
-import { ArrowBigDown, ArrowBigUp } from "lucide-react";
+import {
+  Archive,
+  ArrowBigDown,
+  ArrowBigUp,
+  Check,
+  Clock,
+  X,
+} from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -14,6 +21,7 @@ import {
 import SuggestionVoteButtons from "@/components/ui/custom/SuggestionVoteButtons";
 import SuggestionTagIcon from "@/components/ui/custom/SuggestionTagIcon";
 import type { UserVoteState } from "@/app/db/types";
+import { cn } from "@/lib/utils";
 
 export type Suggestion = {
   id: number;
@@ -28,10 +36,22 @@ export type Suggestion = {
   status: "approved" | "declined" | "archived" | "pending";
 };
 
+export const statusConfig = {
+  pending: { variant: "default" as const, icon: Clock, className: "" },
+  approved: {
+    variant: "outline" as const,
+    icon: Check,
+    className: "bg-green-300 text-green-950",
+  },
+  declined: { variant: "destructive" as const, icon: X, className: "" },
+  archived: { variant: "outline" as const, icon: Archive, className: "" },
+};
+
 export default function SuggestionCard({
   suggestion,
   userVote = 0,
   isAuthenticated = false,
+  showStatus = false,
   showVoteButtons = true,
   headerAddon,
   addon,
@@ -39,11 +59,14 @@ export default function SuggestionCard({
   suggestion: Suggestion;
   userVote?: UserVoteState;
   isAuthenticated?: boolean;
+  showStatus?: boolean;
   showVoteButtons?: boolean;
   headerAddon?: ReactNode;
   addon?: ReactNode;
 }) {
   const cleanDate = new Date(suggestion.created_at).toDateString();
+  const statusMeta = statusConfig[suggestion.status] ?? statusConfig.pending;
+  const StatusIcon = statusMeta.icon;
 
   return (
     <Item
@@ -65,6 +88,19 @@ export default function SuggestionCard({
         </div>
         {headerAddon}
       </ItemHeader>
+
+      {showStatus && (
+        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          <span className="font-medium">Status:</span>
+          <Badge
+            variant={statusMeta.variant}
+            className={cn("capitalize", statusMeta.className)}
+          >
+            <StatusIcon />
+            {suggestion.status}
+          </Badge>
+        </div>
+      )}
 
       <ItemContent className="min-w-0 text-left wrap-anywhere">
         {suggestion.description}
@@ -92,7 +128,7 @@ export default function SuggestionCard({
       >
         <div className="flex flex-wrap gap-2">
           {suggestion.tags.map((tag) => (
-            <Badge key={tag} className="font-light">
+            <Badge key={tag} className="font-light capitalize">
               <SuggestionTagIcon tag={tag} />
               {tag}
             </Badge>

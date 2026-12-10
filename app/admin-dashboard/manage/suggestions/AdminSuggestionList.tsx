@@ -4,42 +4,21 @@ import { useState, type ReactNode } from "react";
 import {
   Archive,
   Check,
-  Clock,
   Inbox,
   RotateCcw,
   X,
-  type LucideIcon,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import ConfirmDeleteButton from "@/components/ui/custom/ConfirmDeleteButton";
 import SuggestionCard, {
+  statusConfig,
   type Suggestion,
 } from "@/components/ui/custom/SuggestionCard";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { deleteSuggestion, setSuggestionStatus } from "../../actions";
 
 const statuses = ["pending", "approved", "declined", "archived"] as const;
-type SuggestionStatus = (typeof statuses)[number];
-
-const statusConfig: Record<
-  SuggestionStatus,
-  {
-    variant: "default" | "outline" | "destructive";
-    icon: LucideIcon;
-    className: string;
-  }
-> = {
-  pending: { variant: "default", icon: Clock, className: "" },
-  approved: {
-    variant: "outline",
-    icon: Check,
-    className: "bg-green-300 text-green-950",
-  },
-  declined: { variant: "destructive", icon: X, className: "" },
-  archived: { variant: "outline", icon: Archive, className: "" },
-};
 
 function StatusButton({
   id,
@@ -106,23 +85,12 @@ export default function AdminSuggestionList({
 
       {filteredSuggestions.length ? (
         <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
-          {filteredSuggestions.map((suggestion) => {
-            const status =
-              statusConfig[suggestion.status as SuggestionStatus] ??
-              statusConfig.pending;
-            const StatusIcon = status.icon;
-
-            return (
+          {filteredSuggestions.map((suggestion) => (
               <SuggestionCard
                 key={suggestion.id}
                 suggestion={suggestion}
+                showStatus
                 showVoteButtons={false}
-                headerAddon={
-                  <Badge variant={status.variant} className={status.className}>
-                    <StatusIcon />
-                    {suggestion.status}
-                  </Badge>
-                }
                 addon={
                   <>
                     {suggestion.status === "archived" ? (
@@ -173,8 +141,7 @@ export default function AdminSuggestionList({
                   </>
                 }
               />
-            );
-          })}
+          ))}
         </div>
       ) : (
         <Card>

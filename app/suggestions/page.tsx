@@ -1,5 +1,9 @@
 import { auth } from "@/auth";
-import { retrieveSuggestions, retrieveUserVotes } from "../db/actions";
+import {
+  retrieveSuggestions,
+  retrieveUserSuggestions,
+  retrieveUserVotes,
+} from "../db/actions";
 import SuggestionList from "@/components/ui/custom/SuggestionList";
 
 export default async function Suggestions() {
@@ -9,12 +13,18 @@ export default async function Suggestions() {
   ]);
 
   const userId = session?.user?.id;
-  const userVotes = userId ? await retrieveUserVotes(userId) : {};
+  const [userVotes, mySuggestions] = userId
+    ? await Promise.all([
+        retrieveUserVotes(userId),
+        retrieveUserSuggestions(userId),
+      ])
+    : [{}, []];
 
   return (
     <div className="flex flex-col gap-3 w-full max-w-2xl mx-auto">
       <SuggestionList
         suggestions={suggestions}
+        mySuggestions={mySuggestions}
         userVotes={userVotes}
         isAuthenticated={Boolean(userId)}
         currentUserId={userId ?? null}

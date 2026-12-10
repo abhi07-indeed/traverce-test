@@ -18,6 +18,18 @@ export async function retrieveSuggestions() {
   return data ?? [];
 }
 
+export async function retrieveUserSuggestions(userId: string) {
+  const { data, error } = await supabase
+    .from("suggestions")
+    .select("*")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+
+  return data ?? [];
+}
+
 export async function insertSuggestion(suggestion: NewSuggestion) {
   const { error } = await supabase.from("suggestions").insert(suggestion);
 

@@ -15,6 +15,7 @@ import ConfirmDeleteButton from "@/components/ui/custom/ConfirmDeleteButton";
 import { Item } from "@/components/ui/item";
 import { getAdminUsers } from "../../data";
 import { deleteUser, setUserRole } from "../../actions";
+import { cn } from "@/lib/utils";
 
 const roleConfig = {
   user: {
@@ -91,7 +92,7 @@ export default async function ManageUsersPage() {
                       <div className="flex items-center gap-2">
                         <Badge
                           variant={roleMeta.variant}
-                          className={roleMeta.className}
+                          className={cn("capitalize", roleMeta.className)}
                         >
                           <RoleIcon />
                           {user.role}

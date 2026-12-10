@@ -21,26 +21,31 @@ import type { UserVoteState } from "@/app/db/types";
 import { deleteOwnSuggestion } from "@/app/suggestions/actions";
 import ConfirmDeleteButton from "@/components/ui/custom/ConfirmDeleteButton";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../input-group";
-import { SearchIcon, SlidersHorizontal } from "lucide-react";
+import { SearchIcon, SlidersHorizontal, UserRound } from "lucide-react";
 import SuggestionTagIcon from "@/components/ui/custom/SuggestionTagIcon";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 
 export default function SuggestionList({
   suggestions,
+  mySuggestions = [],
   userVotes,
   isAuthenticated,
   currentUserId = null,
 }: {
   suggestions: Suggestion[];
+  mySuggestions?: Suggestion[];
   userVotes: Record<number, UserVoteState>;
   isAuthenticated: boolean;
   currentUserId?: string | null;
 }) {
   const [query, setQuery] = useState("");
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
-  const tags = [...new Set(suggestions.flatMap(({ tags }) => tags))].sort();
+  const [showMine, setShowMine] = useState(false);
+  const activeSuggestions = showMine ? mySuggestions : suggestions;
+  const tags = [...new Set(activeSuggestions.flatMap(({ tags }) => tags))].sort();
   const search = query.trim().toLowerCase();
-  const filteredSuggestions = suggestions.filter((suggestion) => {
+  const filteredSuggestions = activeSuggestions.filter((suggestion) => {
     const searchText = `${suggestion.description} ${suggestion.username} ${suggestion.tags.join(" ")}`;
     return (
       searchText.toLowerCase().includes(search) &&
@@ -102,6 +107,19 @@ export default function SuggestionList({
               </ComboboxList>
             </ComboboxContent>
           </Combobox>
+          {isAuthenticated && (
+            <Button
+              className="w-full"
+              type="button"
+              size="sm"
+              variant={showMine ? "default" : "outline"}
+              aria-pressed={showMine}
+              onClick={() => setShowMine((prev) => !prev)}
+            >
+              <UserRound />
+              My submissions
+            </Button>
+          )}
         </CardContent>
       </Card>
 
@@ -113,6 +131,7 @@ export default function SuggestionList({
               suggestion={suggestion}
               userVote={userVotes[suggestion.id] ?? 0}
               isAuthenticated={isAuthenticated}
+              showStatus={showMine}
               headerAddon={
                 currentUserId && suggestion.user_id === currentUserId ? (
                   <ConfirmDeleteButton
@@ -128,7 +147,11 @@ export default function SuggestionList({
             />
           ))
         ) : (
-          <p>No suggestions match your search and filters</p>
+          <p>
+            {showMine && mySuggestions.length === 0
+              ? "You haven't submitted any suggestions yet."
+              : "No suggestions match your search and filters"}
+          </p>
         )}
       </div>
     </>
