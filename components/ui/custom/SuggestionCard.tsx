@@ -71,9 +71,9 @@ export default function SuggestionCard({
   return (
     <Item
       variant="outline"
-      className="flex-col items-stretch gap-3 bg-card px-4 py-4 shadow-md"
+      className="flex-col flex-nowrap shrink-0 items-stretch gap-3 bg-card px-4 py-4 shadow-md"
     >
-      <ItemHeader className="justify-between gap-2">
+      <ItemHeader className="basis-auto justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <ItemMedia>
             <Avatar>
@@ -122,8 +122,8 @@ export default function SuggestionCard({
       <ItemFooter
         className={
           addon
-            ? "-mx-4 flex-wrap justify-between gap-2 rounded-none border-y-2 bg-muted/50 px-4 py-2.5"
-            : "flex-wrap justify-between gap-2"
+            ? "-mx-4 basis-auto flex-wrap justify-between gap-2 rounded-none border-y-2 bg-muted/50 px-4 py-2.5"
+            : "basis-auto flex-wrap justify-between gap-2"
         }
       >
         <div className="flex flex-wrap gap-2">

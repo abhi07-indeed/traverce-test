@@ -141,6 +141,7 @@ export default function SuggestionList({
                     description="This will permanently delete your suggestion."
                     size="icon-xs"
                     ariaLabel="Delete suggestion"
+                    successMessage="Suggestion deleted."
                   />
                 ) : undefined
               }

@@ -12,7 +12,7 @@ export default function AppHeader({ className }: React.ComponentProps<"div">) {
       <div
         className={cn(
           "grid grid-cols-[1fr_auto_1fr] items-center w-full bg-background",
-          className
+          className,
         )}
       >
         <div className="flex items-center justify-start gap-2">

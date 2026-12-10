@@ -97,6 +97,7 @@ export default function AppDrawer() {
             height={128}
             alt="logo"
           ></Image>
+          <p className="text-3xl p-0 font-medium">Traverce</p>
           <Separator></Separator>
         </SheetHeader>
 

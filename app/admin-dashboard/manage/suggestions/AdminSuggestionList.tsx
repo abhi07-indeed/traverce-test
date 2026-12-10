@@ -136,6 +136,7 @@ export default function AdminSuggestionList({
                       description="This permanently deletes this suggestion."
                       size="icon-sm"
                       ariaLabel="Delete suggestion"
+                      successMessage="Suggestion deleted."
                       className="ml-auto"
                     />
                   </>

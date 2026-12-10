@@ -4,6 +4,7 @@ import { Archivo_Black, Space_Grotesk } from "next/font/google";
 import type { Metadata } from "next";
 import { ThemeProvider } from "@wrksz/themes";
 import AppHeader from "@/components/ui/custom/AppHeader";
+import { Toaster } from "@/components/ui/sonner";
 
 const archivoBlack = Archivo_Black({
   subsets: ["latin"],
@@ -36,6 +37,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <AppHeader className="px-5 py-4" />
           </header>
           <main className="flex-1 overflow-y-auto flex flex-col px-5 pt-1 pb-5 scroll-shadow-target">{children}</main>
+          <Toaster />
         </ThemeProvider>
       </body>
     </html>

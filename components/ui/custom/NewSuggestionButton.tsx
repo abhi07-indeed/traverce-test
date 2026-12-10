@@ -25,6 +25,7 @@ import {
 
 import { Textarea } from "@/components/ui/textarea";
 import { useSession } from "next-auth/react";
+import { toast } from "sonner";
 
 import React from "react";
 import { Label } from "../label";
@@ -119,8 +120,10 @@ function ProfileForm({
       const result = await createSuggestion(formData);
       if (result.error) {
         setErrorMessage(result.error);
+        toast.error(result.error);
         return;
       }
+      toast.success("Suggestion submitted.");
       setOpen(false);
     });
   }

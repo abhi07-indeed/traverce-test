@@ -2,6 +2,7 @@
 
 import { useRef, useState, useTransition, type ComponentProps } from "react";
 import { Trash2 } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import ConfirmationDialog from "@/components/ui/custom/ConfirmationDialog";
 import { cn } from "@/lib/utils";
@@ -12,6 +13,7 @@ export default function ConfirmDeleteButton({
   title,
   description,
   label,
+  successMessage,
   size = "icon-xs",
   className,
   ariaLabel = "Delete",
@@ -21,6 +23,7 @@ export default function ConfirmDeleteButton({
   title: string;
   description: string;
   label?: string;
+  successMessage?: string;
   size?: ComponentProps<typeof Button>["size"];
   className?: string;
   ariaLabel?: string;
@@ -36,9 +39,20 @@ export default function ConfirmDeleteButton({
       action={(formData) => {
         setErrorMessage(null);
         startTransition(async () => {
-          const result = await action(formData);
-          if (result && result.error) {
-            setErrorMessage(result.error);
+          try {
+            const result = await action(formData);
+            if (result && result.error) {
+              setErrorMessage(result.error);
+              toast.error(result.error);
+              return;
+            }
+            if (successMessage) {
+              toast.success(successMessage);
+            }
+          } catch {
+            const message = "Could not delete item. Please try again.";
+            setErrorMessage(message);
+            toast.error(message);
           }
         });
       }}
