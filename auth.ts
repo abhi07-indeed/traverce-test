@@ -4,7 +4,14 @@ import Google from "next-auth/providers/google";
 import { SupabaseAdapter } from "@auth/supabase-adapter";
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
-  providers: [GitHub, Google],
+  providers: [
+    GitHub({
+      authorization: { params: { prompt: "select_account" } },
+    }),
+    Google({
+      authorization: { params: { prompt: "select_account" } },
+    }),
+  ],
   pages: {
     signIn: "/login",
   },
