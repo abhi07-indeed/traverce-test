@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, type ReactNode } from "react";
 import ItemTile from "./ItemTile";
 import Image from "next/image";
 import { useSession } from "next-auth/react";
@@ -11,7 +12,6 @@ import { Separator } from "@/components/ui/separator";
 
 import {
   Sheet,
-  SheetClose,
   SheetContent,
   SheetFooter,
   SheetHeader,
@@ -26,7 +26,6 @@ import {
   Compass,
   UserRoundShield
 } from "lucide-react";
-import type { ReactNode } from "react";
 
 type DrawerItem = {
   icon: ReactNode;
@@ -71,6 +70,7 @@ const itemTiles: DrawerItem[] = [
 ];
 
 export default function AppDrawer() {
+  const [open, setOpen] = useState(false);
   const { data: session } = useSession();
   const isAdmin = session?.user.role === "admin";
   const visibleTiles = itemTiles.filter(
@@ -78,7 +78,7 @@ export default function AppDrawer() {
   );
 
   return (
-    <Sheet>
+    <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger render={<Button size={"icon"} />}>
         <MenuIcon />
       </SheetTrigger>
@@ -94,17 +94,14 @@ export default function AppDrawer() {
         </SheetHeader>
 
         <div className="px-4 gap-4 flex flex-col">
-          {visibleTiles.map((item) => {
-            return (
-              <SheetClose>
-                <ItemTile
-                key={item.title}
-                item={item}
-                redirectTo={item.redirectTo}
-              />
-              </SheetClose>
-            );
-          })}
+          {visibleTiles.map((item) => (
+            <ItemTile
+              key={item.title}
+              item={item}
+              redirectTo={item.redirectTo}
+              onNavigate={() => setOpen(false)}
+            />
+          ))}
         </div>
 
         <SheetFooter>

@@ -11,6 +11,9 @@ const suggestionStatuses = [
   "archived",
 ] as const;
 
+const uuidPattern =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
 export async function setSuggestionStatus(formData: FormData) {
   await requireAdmin();
   const id = Number(formData.get("id"));
@@ -36,6 +39,22 @@ export async function setSuggestionStatus(formData: FormData) {
   revalidatePath("/suggestions");
 }
 
+export async function deleteSuggestion(formData: FormData) {
+  await requireAdmin();
+  const id = Number(formData.get("id"));
+
+  if (!Number.isSafeInteger(id) || id <= 0) {
+    return;
+  }
+
+  const { error } = await supabase.from("suggestions").delete().eq("id", id);
+
+  if (error) throw new Error("Could not delete the suggestion.");
+  revalidatePath("/admin-dashboard");
+  revalidatePath("/admin-dashboard/manage/suggestions");
+  revalidatePath("/suggestions");
+}
+
 export async function setUserRole(formData: FormData) {
   const admin = await requireAdmin();
   const userId = formData.get("userId");
@@ -43,9 +62,7 @@ export async function setUserRole(formData: FormData) {
 
   if (
     typeof userId !== "string" ||
-    !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-      userId
-    ) ||
+    !uuidPattern.test(userId) ||
     userId === admin.id ||
     (role !== "user" && role !== "admin")
   ) {
@@ -58,6 +75,25 @@ export async function setUserRole(formData: FormData) {
     .eq("id", userId);
 
   if (error) throw new Error("Could not update the user role.");
+  revalidatePath("/admin-dashboard");
+  revalidatePath("/admin-dashboard/manage/users");
+}
+
+export async function deleteUser(formData: FormData) {
+  const admin = await requireAdmin();
+  const userId = formData.get("userId");
+
+  if (
+    typeof userId !== "string" ||
+    !uuidPattern.test(userId) ||
+    userId === admin.id
+  ) {
+    return;
+  }
+
+  const { error } = await authDb.from("users").delete().eq("id", userId);
+
+  if (error) throw new Error("Could not delete the user.");
   revalidatePath("/admin-dashboard");
   revalidatePath("/admin-dashboard/manage/users");
 }

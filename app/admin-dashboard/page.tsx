@@ -1,19 +1,25 @@
-import Link from "next/link";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { getAdminOverview } from "./data";
 import ItemTile from "@/components/ui/custom/ItemTile";
 import {
-  Compass,
-  UserRound,
-  Building,
+  Building2,
+  Clock,
+  GraduationCap,
+  LayoutGrid,
   Scroll,
   UserRoundShield,
+  Users,
 } from "lucide-react";
 
 const itemTiles = [
   {
-    icon: <UserRound />,
+    icon: <Users />,
     title: "Users",
     description: "Manage users and roles",
     redirectTo: "/admin-dashboard/manage/users",
@@ -21,19 +27,19 @@ const itemTiles = [
   {
     icon: <Scroll />,
     title: "Suggestions",
-    description: "Mange user-made suggestions",
+    description: "Manage user suggestions",
     redirectTo: "/admin-dashboard/manage/suggestions",
   },
   {
-    icon: <UserRound />,
+    icon: <GraduationCap />,
     title: "Faculty Data",
-    description: "Mange faculty related data",
+    description: "Manage faculty records",
     redirectTo: "/admin-dashboard/manage/faculty-data",
   },
   {
-    icon: <Building />,
+    icon: <Building2 />,
     title: "Office Data",
-    description: "Manage office related data",
+    description: "Manage office records",
     redirectTo: "/admin-dashboard/manage/office-data",
   },
 ];
@@ -44,48 +50,75 @@ export default async function AdminDashboardPage() {
     {
       label: "Pending review",
       value: overview.pending,
-      tileClassName: "col-span-2 min-h-36",
+      icon: Clock,
+      cardClassName: "col-span-2 bg-primary text-primary-foreground",
+      iconClassName: "text-primary-foreground",
       valueClassName: "text-5xl",
     },
     {
       label: "Users",
       value: overview.users,
-      tileClassName: "col-span-1 min-h-28",
+      icon: Users,
+      cardClassName: "col-span-1",
+      iconClassName: "text-muted-foreground",
       valueClassName: "text-3xl",
     },
     {
       label: "Suggestions",
       value: overview.suggestions,
-      tileClassName: "col-span-1 min-h-28",
+      icon: Scroll,
+      cardClassName: "col-span-1",
+      iconClassName: "text-muted-foreground",
       valueClassName: "text-3xl",
     },
   ];
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-8">
-      <h1 className="font-head text-2xl">Admin Dashboard</h1>
+      <div className="flex items-center gap-2.5">
+        <UserRoundShield className="size-7 shrink-0" />
+        <h1 className="font-head text-2xl sm:text-3xl">Admin Dashboard</h1>
+      </div>
 
       <section
         aria-label="Metrics"
         className="grid grid-cols-2 gap-3 md:grid-cols-4"
       >
-        {metrics.map(({ label, value, tileClassName, valueClassName }) => (
-          <Card key={label} className={`${tileClassName} justify-center`}>
-            <CardHeader>
-              <CardTitle className="font-head text-sm">{label}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className={`font-head ${valueClassName}`}>
-                {value.toLocaleString()}
-              </p>
-            </CardContent>
-          </Card>
-        ))}
+        {metrics.map(
+          ({
+            label,
+            value,
+            icon: Icon,
+            cardClassName,
+            iconClassName,
+            valueClassName,
+          }) => (
+            <Card
+              key={label}
+              className={`${cardClassName} min-h-32 justify-between`}
+            >
+              <CardHeader>
+                <CardTitle className="font-head text-sm">{label}</CardTitle>
+                <CardAction>
+                  <Icon className={`size-5 ${iconClassName}`} />
+                </CardAction>
+              </CardHeader>
+              <CardContent>
+                <p className={`font-head ${valueClassName}`}>
+                  {value.toLocaleString()}
+                </p>
+              </CardContent>
+            </Card>
+          )
+        )}
       </section>
 
       <section className="flex flex-col gap-3">
-        <h2 className="font-head text-xl">Manage</h2>
-            <Card className="p-4">
+        <div className="flex items-center gap-2">
+          <LayoutGrid className="size-5 shrink-0" />
+          <h2 className="font-head text-xl">Manage</h2>
+        </div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {itemTiles.map((item) => (
             <ItemTile
               key={item.title}
@@ -93,9 +126,7 @@ export default async function AdminDashboardPage() {
               redirectTo={item.redirectTo}
             />
           ))}
-            </Card>
-
-
+        </div>
       </section>
     </div>
   );

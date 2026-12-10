@@ -17,6 +17,7 @@ export default async function Suggestions() {
         suggestions={suggestions}
         userVotes={userVotes}
         isAuthenticated={Boolean(userId)}
+        currentUserId={userId ?? null}
       />
       <div className="mb-14"></div>
     </div>

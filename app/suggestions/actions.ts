@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
 import { suggestionTags, type SuggestionTag } from "@/lib/suggestion-tags";
+import { supabase } from "@/lib/supabase/server";
 import { castSuggestionVote, insertSuggestion } from "../db/actions";
 import type { CastVoteResult, NewSuggestion, VoteDirection } from "../db/types";
 
@@ -95,4 +96,40 @@ export async function voteSuggestion(
   revalidatePath("/suggestions");
 
   return { data, error: null };
+}
+
+export async function deleteOwnSuggestion(
+  formData: FormData
+): Promise<{ error: string | null }> {
+  const suggestionId = Number(formData.get("id"));
+  if (!Number.isSafeInteger(suggestionId) || suggestionId <= 0) {
+    return { error: "Invalid suggestion ID." };
+  }
+
+  const session = await auth();
+  const userId = session?.user?.id;
+  if (!userId) {
+    return { error: "Please sign in to delete a suggestion." };
+  }
+
+  const { data, error } = await supabase
+    .from("suggestions")
+    .delete()
+    .eq("id", suggestionId)
+    .eq("user_id", userId)
+    .select("id");
+
+  if (error) {
+    return { error: "Could not delete your suggestion. Please try again." };
+  }
+
+  if (!data || data.length === 0) {
+    return { error: "Suggestion not found or you do not own it." };
+  }
+
+  revalidatePath("/suggestions");
+  revalidatePath("/admin-dashboard");
+  revalidatePath("/admin-dashboard/manage/suggestions");
+
+  return { error: null };
 }

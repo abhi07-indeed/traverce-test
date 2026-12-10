@@ -35,7 +35,7 @@ export async function getAdminUsers() {
   const admin = await requireAdmin();
   const { data, error } = await authDb
     .from("users")
-    .select("id, name, email, role")
+    .select("id, name, email, image, role")
     .order("name", { ascending: true });
 
   if (error) throw error;
@@ -47,7 +47,7 @@ export async function getAdminSuggestions() {
   const { data, error } = await supabase
     .from("suggestions")
     .select(
-      "id, username, description, tags, status, upvotes, downvotes, created_at"
+      "id, username, user_profile, description, tags, status, upvotes, downvotes, created_at"
     )
     .order("created_at", { ascending: false });
 
